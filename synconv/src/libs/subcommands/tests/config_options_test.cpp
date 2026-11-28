@@ -87,5 +87,128 @@ TEST(ConfigOptionsTest, RejectsMalformedNonemptyTuples)
     }
 }
 
+TEST(ConfigOptionsTest, ReadsCompleteTuplesAcrossRepeatedKeys)
+{
+    const auto config = readConfig(
+        "p=[\"gauss\", 20, 0, 4, 2, \"triangle\", 40, 10, 2, 1]\n"
+        "p=[\"rectangle\", 45, 10, 5, 3]\n"
+        "noise=[\"uniform\", -1, 1]\n"
+        "noise=[\"normal\", 0, 0, \"uniform\", 2, 3]");
+    const std::vector<PeakTuple> peaks{{"gauss", 20, 0, 4, 2}, {"triangle", 40, 10, 2, 1},
+                                       {"rectangle", 45, 10, 5, 3}};
+    const std::vector<NoiseTuple> noises{{"uniform", -1, 1}, {"normal", 0, 0}, {"uniform", 2, 3}};
+    EXPECT_EQ(config.peaks, peaks);
+    EXPECT_EQ(config.noises, noises);
+}
+
+TEST(ConfigOptionsTest, RejectsIncompleteTuplesAtRepeatedKeyBoundaries)
+{
+    for (const char* text : {
+             "p=[\"gauss\", 20, 0, 4]\np=[2, \"triangle\", 40, 10, 2, 1]",
+             "noise=[\"uniform\", -1]\nnoise=[1, \"normal\", 0, 1]",
+             "peak=[\"rectangle\", 45, 10, 5, 3]\npeak=[\"gauss\", 30, 0, 4]",
+             "n=[\"uniform\", -1, 1]\nn=[\"normal\", 0]",
+         }) {
+        SCOPED_TRACE(text);
+        EXPECT_THROW(readConfig(text), CLI::ValidationError);
+    }
+}
+
+TEST(ConfigOptionsTest, RejectsTupleSplitAcrossSingleFieldAssignments)
+{
+    for (const char* text : {
+             "n=[\"normal\"]\nn=[0, 1]",
+             "noise=[\"uniform\", -1]\nnoise=[1]",
+             "p=[\"gauss\"]\np=[20, 0, 4, 2]",
+             "peak=[\"triangle\", 40, 10, 2]\npeak=[1]",
+             "noise=[\"normal\"]\nnoise=[0]\nnoise=[1]",
+         }) {
+        SCOPED_TRACE(text);
+        EXPECT_THROW(readConfig(text), CLI::ValidationError);
+    }
+}
+
+TEST(ConfigOptionsTest, AcceptsOneTupleSpanningMultipleLinesOfAnAssignment)
+{
+    const auto config = readConfig("n=[ # Gaussian noise\n\"normal\", 0, # ] in a comment\n1]\nn=[\"uniform\", -2, 2]");
+    const std::vector<NoiseTuple> expected{{"normal", 0, 1}, {"uniform", -2, 2}};
+    EXPECT_EQ(config.noises, expected);
+}
+
+TEST(ConfigOptionsTest, ReadsNestedMultilineArrayWithComments)
+{
+    const auto config = readConfig("noise=[ # an array of records\n"
+                                   "  [normal, 0, 1], # ] in a comment\n"
+                                   "  [uniform, -2, 2]\n"
+                                   "] # end of array\n"
+                                   "bits=16");
+    EXPECT_EQ(config.noises, (std::vector<NoiseTuple>{{"normal", 0, 1}, {"uniform", -2, 2}}));
+    EXPECT_EQ(config.bitsPerValue, 16);
+}
+
+TEST(ConfigOptionsTest, AcceptsCompleteSingleTokenBracketedRecordsBetweenEmptyArrays)
+{
+    const auto config = readConfig("n=[]\nn=[[normal,0,1]]\nn=[[uniform,-2,2]]\nn=[]");
+    const std::vector<NoiseTuple> expected{{"normal", 0, 1}, {"uniform", -2, 2}};
+    EXPECT_EQ(config.noises, expected);
+}
+
+TEST(ConfigOptionsTest, CountsFieldsInCli11BracketedTupleValues)
+{
+    const auto config = readConfig("n=[[normal,0,1],[uniform,-1,1]]");
+    EXPECT_EQ(config.noises, (std::vector<NoiseTuple>{{"normal", 0, 1}, {"uniform", -1, 1}}));
+    EXPECT_THROW(readConfig("n=[[normal,0,1],[uniform,-1]]"), CLI::ValidationError);
+}
+
+TEST(ConfigOptionsTest, ReadsQuotedTomlRowsForPeaksAndNoise)
+{
+    const auto config = readConfig(
+        "peak=[[\"gauss\" , 20, 0, 4, 2] , ['triangle', 40, 10, 2, 1]]\n"
+        "noise=[\n"
+        "  [\"normal\", 0, 1], # first distribution\n"
+        "  ['uniform', -2, 2],\n"
+        "]\n");
+    EXPECT_EQ(config.peaks, (std::vector<PeakTuple>{{"gauss", 20, 0, 4, 2}, {"triangle", 40, 10, 2, 1}}));
+    EXPECT_EQ(config.noises, (std::vector<NoiseTuple>{{"normal", 0, 1}, {"uniform", -2, 2}}));
+}
+
+TEST(ConfigOptionsTest, RequiresExactlyOneCompleteTuplePerNestedRow)
+{
+    for (const char* text : {
+             "n=[[normal, 0], [1, uniform, -2, 2]]",
+             "p=[[gauss, 20, 0, 4], [2, triangle, 40, 10, 2, 1]]",
+             "n=[[normal, 0, 1, uniform, -2, 2]]",
+             "n=[[], [normal, 0, 1]]",
+             "n=[[normal, [0], 1]]",
+             "n=[[\"normal\", \"\", 1]]",
+         }) {
+        SCOPED_TRACE(text);
+        EXPECT_THROW(readConfig(text), CLI::ValidationError);
+    }
+}
+
+TEST(ConfigOptionsTest, RejectsMissingValuesInsideNonemptyTuples)
+{
+    EXPECT_THROW(readConfig("noise=[\"normal\", 0, \"\"]"), CLI::ValidationError);
+    EXPECT_THROW(readConfig("peak=[\"gauss\", 0, 0, 1, \"\"]"), CLI::ValidationError);
+}
+
+TEST(ConfigOptionsTest, RejectsAnEmptyBitDepth)
+{
+    for (const char* text : {"bits=", "bits=\"\"", "bits=[]"}) {
+        SCOPED_TRACE(text);
+        EXPECT_THROW(readConfig(text), CLI::ParseError);
+    }
+}
+
+TEST(ConfigOptionsTest, RejectsAnUnclosedTomlArray)
+{
+    for (const char* text : {"bounds=[20, 60, -10, 10\n", "noise=[\n[\"normal\", 0, 1]",
+                             "bounds=[20, 60, -10, 10\n# ]", "noise=[\"normal, 0, 1\n]"}) {
+        SCOPED_TRACE(text);
+        EXPECT_THROW(readConfig(text), CLI::ConfigError);
+    }
+}
+
 } // namespace
 } // namespace synconv

@@ -1168,9 +1168,17 @@ CLI11_INLINE std::vector<std::string> split_up(std::string str, char delimiter) 
                 // is itself a quote/bracket opening character, resuming from it would start a fresh
                 // (potentially unterminated) quoted sequence that could swallow later delimiters, so
                 // it is skipped like the original delimiter case to keep splitting well behaved.
-                char follow = str[end + 1];
+                auto following = end + 1;
+                if(delimiter == ',') {
+                    // A TOML array may have whitespace between a closing quote/bracket and the comma.
+                    auto comma = str.find_first_not_of(" \t\r\n", following);
+                    if(comma != std::string::npos && str[comma] == delimiter) {
+                        following = comma;
+                    }
+                }
+                char follow = str[following];
                 bool skip_follow = find_ws(follow) || (bracketChars().find_first_of(follow) != std::string::npos);
-                auto next = skip_follow ? end + 2 : end + 1;
+                auto next = skip_follow ? following + 1 : following;
                 if(next < str.size()) {
                     str = str.substr(next);
                 } else {
@@ -3901,6 +3909,9 @@ class ConfigBase : public Config {
     int16_t configIndex{-1};
     /// Specify the configuration section that should be used
     std::string configSection{};
+
+    /// A derived formatter can validate and combine individual assignments itself.
+    bool mergeRepeatedFields{true};
 
   public:
     std::string
@@ -11698,8 +11709,8 @@ CLI11_INLINE std::vector<ConfigItem> ConfigBase::from_config(std::istream &input
         std::string name;
         line = detail::trim_copy(buffer);
         std::size_t len = line.length();
-        // lines have to be at least 3 characters to have any meaning to CLI just skip the rest
-        if(len < 3) {
+        // A one-character key with an empty value (e.g. "b=") still needs validation.
+        if(len < 3 && !(len == 2 && line.back() == valueDelimiter)) {
             continue;
         }
         if(line.compare(0, 3, multiline_string_quote) == 0 || line.compare(0, 3, multiline_literal_quote) == 0) {
@@ -11805,7 +11816,8 @@ CLI11_INLINE std::vector<ConfigItem> ConfigBase::from_config(std::istream &input
             std::string item = detail::trim_copy(line.substr(delimiter_pos + 1, std::string::npos));
             bool mlquote =
                 (item.compare(0, 3, multiline_literal_quote) == 0 || item.compare(0, 3, multiline_string_quote) == 0);
-            if(!mlquote && comment_pos != std::string::npos) {
+            const bool is_array = !item.empty() && item.front() == aStart;
+            if(!mlquote && !is_array && comment_pos != std::string::npos) {
                 auto citems = detail::split_up(item, commentChar);
                 item = detail::trim_copy(citems.front());
             }
@@ -11881,16 +11893,39 @@ CLI11_INLINE std::vector<ConfigItem> ConfigBase::from_config(std::istream &input
                     }
                 }
                 items_buffer = {item};
-            } else if(!item.empty() && item.front() == aStart) {
-                for(std::string multiline; item.back() != aEnd && std::getline(input, multiline);) {
-                    detail::trim(multiline);
-                    item += multiline;
+            } else if(is_array) {
+                std::size_t depth = 1;
+                std::size_t pos = 1;
+                while(depth > 0) {
+                    if(pos >= item.size()) {
+                        std::string continuation;
+                        if(!std::getline(input, continuation)) {
+                            throw ConfigError(name + ": missing closing '" + aEnd + "' for array");
+                        }
+                        pos = item.size();
+                        item.push_back(' ');
+                        item += continuation;
+                    }
+                    const char ch = item[pos++];
+                    if(ch == aEnd) {
+                        --depth;
+                    } else if(ch == aStart) {
+                        ++depth;
+                    } else if(ch == commentChar) {
+                        item.erase(--pos);
+                    } else if(ch == stringQuote || ch == literalQuote || ch == '`') {
+                        const auto end_quote = detail::close_sequence(item, pos - 1, ch);
+                        if(end_quote >= item.size()) {
+                            throw ConfigError(name + ": unterminated quoted array element");
+                        }
+                        pos = end_quote + 1;
+                    }
                 }
-                if(item.back() == aEnd) {
-                    items_buffer = detail::split_up(item.substr(1, item.length() - 2), aSep);
-                } else {
-                    items_buffer = detail::split_up(item.substr(1, std::string::npos), aSep);
+                const auto trailing = item.find_first_not_of(" \t\r", pos);
+                if(trailing != std::string::npos && item[trailing] != commentChar) {
+                    throw ConfigError(name + ": unexpected text after array");
                 }
+                items_buffer = detail::split_up(item.substr(1, pos - 2), aSep);
             } else if((isDefaultArray || isINIArray) && item.find_first_of(aSep) != std::string::npos) {
                 items_buffer = detail::split_up(item, aSep);
             } else if((isDefaultArray || isINIArray) && item.find_first_of(' ') != std::string::npos) {
@@ -11927,9 +11962,11 @@ CLI11_INLINE std::vector<ConfigItem> ConfigBase::from_config(std::istream &input
             parents.erase(parents.begin());
             inSection = true;
         }
-        auto match = detail::find_matching_config(output, parents, name, allowMultipleDuplicateFields);
+        auto match = mergeRepeatedFields ? detail::find_matching_config(output, parents, name, allowMultipleDuplicateFields)
+                                         : output.end();
         if(match != output.end()) {
-            if((match->inputs.size() > 1 && items_buffer.size() > 1) || allowMultipleDuplicateFields) {
+            if(!match->inputs.empty() && !items_buffer.empty() &&
+               ((match->inputs.size() > 1 && items_buffer.size() > 1) || allowMultipleDuplicateFields)) {
                 // insert a separator if one is not already present
                 if(!(match->inputs.back().empty() || items_buffer.front().empty() || match->inputs.back() == "%%" ||
                      items_buffer.front() == "%%")) {

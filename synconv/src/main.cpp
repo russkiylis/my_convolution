@@ -1,3 +1,4 @@
+#include <fstream>
 #include <iostream>
 
 #include "CLI11.hpp"
@@ -22,7 +23,9 @@ int main(const int argc, char** argv) {
         std::cerr << "Подробность вывода изменена на: " << value << std::endl;
     },
     "Увеличить подробность вывода"
-    )->group("Базовые флаги");
+    )->group("Базовые флаги")
+    ->configurable(false)
+    ->callback_priority(CLI::CallbackPriority::First);
 
     // Добавление субкомманд
     std::vector<std::unique_ptr<synconv::Subcommand>> subcommands;
@@ -34,52 +37,29 @@ int main(const int argc, char** argv) {
 
     CLI11_PARSE(app, argc, argv);
 
-    // Дополнительные проверки шума
-    for (auto &noise : g_synconvConfig.noises) {
-
-        if (g_verbosity > 2) {
-            std::cerr << "Проверка шума [тип:матожидание/минимум:СКО/максимум]:["
-            << std::get<0>(noise) << ":"
-            << std::get<1>(noise) << ":"
-            << std::get<2>(noise) << "]"
-            << std::endl;
-        }
-
-        if (const auto& [noiseType, arg1, arg2] = noise; noiseType == "normal") {
-            if (arg2 < 0)
-                throw CLI::ValidationError("-n", "СКО не может быть меньше 0!");
-        } else if (noiseType == "uniform") {
-            if (arg2 < arg1)
-                throw CLI::ValidationError("-n", "Минимум шума не может быть больше максимума!");
-        } else {
-            throw CLI::ValidationError("-n", "Неправильный тип шума!");
-        }
-    }
-
-    // Дополнительные проверки границ
-    const auto& bounds = g_synconvConfig.bounds;
-    if (g_verbosity > 2) {
-        std::cerr << "Проверка границ [minАзимут:maxАзимут:minУМ:maxУМ]:["
-        << std::get<0>(bounds) << ":"
-        << std::get<1>(bounds) << ":"
-        << std::get<2>(bounds) << ":"
-        << std::get<3>(bounds) << "]"
-        << std::endl;
-    }
-
-    const auto& [minBearing, maxBearing, minAngle, maxAngle] = bounds;
-    if (minBearing > maxBearing)
-        throw CLI::ValidationError("--bounds", "Минимальный азимут не может быть больше максимального!");
-    if (minAngle > maxAngle)
-        throw CLI::ValidationError("--bounds", "Минимальный угол места не может быть больше максимального!");
-
     if (createConfigSubcommand->subApp()->parsed()) {
-        std::ofstream out(g_synconvConfig.configPath);
-        out << createConfigSubcommand->subApp()->config_to_str(true, true);
+        const auto config = createConfigSubcommand->subApp()->config_to_str(true, true);
+        const auto& path = g_synconvConfig.configPath;
+        std::ofstream out(path);
+        if (!out.is_open()) {
+            return app.exit(CLI::FileError("Не удалось открыть файл конфигурации для записи: " + path));
+        }
+        out << config;
+        out.close();
+        if (!out) {
+            return app.exit(CLI::FileError("Ошибка записи файла конфигурации: " + path));
+        }
 
         if (g_verbosity > 1) {
             std::cerr << "Файл конфигурации сохранён." << std::endl;
         }
+    }
+
+    if (generateSubcommand->subApp()->parsed()) {
+        if (g_verbosity > 1) {
+            std::cerr << "Начало генерации..." << std::endl;
+        }
+        // TODO: ЭТО МЕСТО ПОДКЛЮЧЕНИЯ САМОГО ГЕНЕРАТОРА
     }
 
     return 0;
