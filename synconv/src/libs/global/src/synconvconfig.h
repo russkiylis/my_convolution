@@ -43,4 +43,8 @@ struct SynconvConfig
 
     // Выводить ли только свёртку, либо полный csv-строку всех необходимых для последующей распаковки значений
     bool onlyConv {false};
+
+    // Семечко для генерации шума
+    uint32_t seed;
+    bool useSeed {false};
 };

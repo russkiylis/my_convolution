@@ -85,6 +85,7 @@ public:
             if (field.name == "verbose") {
                 continue;
             }
+
             const int width = canonicalizeNameAndGetTupleWidth(field.name);
             if (width != 0) {
                 // [] и старое значение "" обозначают пустую коллекцию.
@@ -93,6 +94,16 @@ public:
                 }
                 normalizeTupleGroups(field, width);
             }
+
+            if (field.name == "seed") {
+                if (field.inputs.front().empty()) {
+                    g_synconvConfig.useSeed = false;
+                    continue;
+                } else {
+                    g_synconvConfig.useSeed = true;
+                }
+            }
+
             const auto [position, first] = positions.try_emplace(field.name, items.size());
             if (first) {
                 items.push_back(std::move(field));
@@ -279,7 +290,7 @@ void Subcommand::registerConfigOptions(CLI::App& options)
                 g_synconvConfig.bitsPerValue = value;
 
                 if (g_verbosity > 1) {
-                    std::cerr << "Добавлено количество битов на значение:"
+                    std::cerr << "Добавлено количество битов на значение: "
                         << std::to_string(value)
                         << std::endl;
                 }
@@ -292,6 +303,29 @@ void Subcommand::registerConfigOptions(CLI::App& options)
         ->check(CLI::TypeValidator<int>())
         ->check(CLI::IsMember({2,3,4,5,6,7,8,16,32}).description("Количество битов может быть 2,3,4,5,6,7,8,16,32"))
         ->default_val(g_synconvConfig.bitsPerValue);
+
+    // Добавление семечка
+    options.add_option_function<uint32_t>("--seed",
+        [](const uint32_t value)
+        {
+            if (!std::isfinite(value))
+                throw CLI::ValidationError("--seed", "Семечко должно быть числом!");
+
+            g_synconvConfig.seed = value;
+
+            if (g_verbosity > 1) {
+                std::cerr << "Добавлено семечко: "
+                << std::to_string(value)
+                << std::endl;
+            }
+
+        },
+        "Добавить семечко для генерации шума. Пример: --seed 1337"
+        )
+    ->type_name("[seed]")
+    ->allow_extra_args(false)
+    ->group("Настройка пиков и шума")
+    ->check(CLI::Range(uint32_t{0}, std::numeric_limits<uint32_t>::max()).description("Лимиты uint32_t"));
 }
 
 } // synconv

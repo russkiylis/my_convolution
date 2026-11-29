@@ -18,6 +18,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     subcommands
     generator
     global
+    PackedArray-cpp
 )
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC

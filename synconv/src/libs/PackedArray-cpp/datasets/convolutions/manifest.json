@@ -1,0 +1,82 @@
+{
+  "generate.cpp": {
+    "sha256": "e99914de6fe15e571b5a3de588aa1c3991254e0bf16a86996d6d9dfe8ec1cb26",
+    "bytes": 14741
+  },
+  "regenerate.py": {
+    "sha256": "66cfd507d8f899d3e54bf016b5a4b62eba20d4e963eea57659651cb448de71fd",
+    "bytes": 24933
+  },
+  "verify.py": {
+    "sha256": "8c9b2a03c838845122d277e91e24d153c760fb998353f02af973af26354b4d62",
+    "bytes": 19216
+  },
+  "data.json": {
+    "sha256": "effea340b2d3acbc3a95b73b01e8654bcfbf997fb6ab930cb59027dfecfca0ac",
+    "bytes": 436684
+  },
+  "convolutions.hpp": {
+    "sha256": "58539bd39deff62ae4313de75241515ebdeb7e31a662ab8b1f625e79d958c2e0",
+    "bytes": 202413
+  },
+  "convolutions.sql": {
+    "sha256": "216fe8d0e91e9df2b1ed0a8fe8baaff561b7d78e9adcf9ba686d9ac590f71996",
+    "bytes": 130406
+  },
+  "viewer.template.html": {
+    "sha256": "41e40e0d4ed3fd4f21f99dfc688f81f8e8aed15ad2829ad4ddb57cb5a2995bc7",
+    "bytes": 35885
+  },
+  "viewer.html": {
+    "sha256": "f093a056f209a042e9321572522a9f94f06030b88a66e11f2be40a6337730632",
+    "bytes": 472552
+  },
+  "README.md": {
+    "sha256": "54c9601f17a9bf0aafbe722c1eb6f8af4d80bb8ced690d828ea08939c80db38a",
+    "bytes": 10796
+  },
+  "overview.svg": {
+    "sha256": "1c63a1526b630fcde39d252c6152da4595d0afebad63100a029ba8fd4059f022",
+    "bytes": 408327
+  },
+  "verification.json": {
+    "sha256": "a7f53ad77c1c6eb68b429829688ea3df5cf6be9e20949ce6a99adc0be27fed3e",
+    "bytes": 651
+  },
+  "cpp-verification.json": {
+    "sha256": "39d5b13b310885b73da23be1ec6d0e747e8c2cb4e3efd2096c157f2977c65afd",
+    "bytes": 322
+  },
+  "overview.png": {
+    "sha256": "c35647b88a79ea365c89354ba03eb0a6589274df7a9b5d37c3eb60126bcf11fb",
+    "bytes": 238206
+  },
+  "postgres-verification.json": {
+    "sha256": "018577e9276bd9dc6bd3d2d0b3c02da3c989580b49928c08e1a8cf9a63a138a5",
+    "bytes": 369
+  },
+  "viewer-verification.json": {
+    "sha256": "b234013e6934f231b9f2335c0c86d2d9a481daa424ec966413d5060c50f42041",
+    "bytes": 983
+  },
+  "decode-pairs.sql": {
+    "sha256": "7051188a64a8fbc38d4a42b1da8e4b8e2abe41c919b16c155e906dbc602768d7",
+    "bytes": 28646
+  },
+  "insert-dataset-from-gdb.sql": {
+    "sha256": "59b05fe725d29d82a6ee3510f13409d2dc502d042aa4626ecfd83ab7489966b2",
+    "bytes": 44953
+  },
+  "verify-gdb-insert.py": {
+    "sha256": "3ee4e760de671fe7b31ec3c9a8c7316da4ccc8ff677807cb9b903e738685bca4",
+    "bytes": 30213
+  },
+  "gdb-insert-verification.json": {
+    "sha256": "da53dc8d51673c7ceb52bf77d32475655c79b1e8b2b0d4d3b8f50bd0dd8b7e10",
+    "bytes": 7993
+  },
+  "gdb-input-reference.json": {
+    "sha256": "9e65551d03845c5a859d1cd4340dd21c3732830713fdcfcf468c6ff80995733e",
+    "bytes": 2215
+  }
+}

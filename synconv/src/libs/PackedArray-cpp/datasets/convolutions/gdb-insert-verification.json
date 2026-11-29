@@ -1,0 +1,294 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-10-16T09:00:45.570061+00:00",
+  "inputs": {
+    "dataset": {
+      "path": "/Users/mihailkoseev/Desktop/Projects/PackedArray-cpp/datasets/convolutions/data.json",
+      "sha256": "effea340b2d3acbc3a95b73b01e8654bcfbf997fb6ab930cb59027dfecfca0ac"
+    },
+    "sql": {
+      "path": "/Users/mihailkoseev/Desktop/Projects/PackedArray-cpp/datasets/convolutions/insert-dataset-from-gdb.sql",
+      "sha256": "59b05fe725d29d82a6ee3510f13409d2dc502d042aa4626ecfd83ab7489966b2"
+    },
+    "reference": {
+      "path": "/Users/mihailkoseev/Desktop/Projects/PackedArray-cpp/datasets/convolutions/gdb-input-reference.json",
+      "sha256": "9e65551d03845c5a859d1cd4340dd21c3732830713fdcfcf468c6ff80995733e"
+    }
+  },
+  "original_gdb_source": {
+    "path": "/Volumes/LE_FLASHKA/Projects/query_from_gdb.txt",
+    "sha256": "ea39b29ba172129fa291bba4e8e8b189df4ae276748f1118938cadb6ebbebe3d",
+    "available": false,
+    "hash_origin": "earlier successful verification; raw GDB file unavailable now"
+  },
+  "static_checks": {
+    "status": "passed",
+    "values_rows": 25,
+    "expressions_per_row": 24,
+    "unchanged_template_fields": 10,
+    "explicit_casts": 24,
+    "gdb_template_origin": "previously executed SQL, hash matched earlier verification; only fields 2..11 used as original GDB template",
+    "session_selection": "public.worksession: greatest non-null begtime, then greatest ses_uid",
+    "session_check": "clear exception when no non-null begtime exists",
+    "isolation_level": "REPEATABLE READ",
+    "independent_byte_oracle_blobs": 50,
+    "normal_bytes": 362,
+    "sparkline_bytes": 64
+  },
+  "postgres_checks": {
+    "status": "passed",
+    "server_version": "9.4.26",
+    "transport": "private Unix socket; TCP disabled",
+    "fixture_only": true,
+    "schema_origin": "24 explicit CAST types from GDB query",
+    "foreign_keys": [
+      "df_result.ses_uid -> public.worksession.ses_uid",
+      "df_conv.sys_id -> df_result.sys_id"
+    ],
+    "session_selection": {
+      "status": "passed",
+      "seed_order_unsorted": true,
+      "tie_broken_by_ses_uid_desc": true,
+      "null_begtime_ignored": true,
+      "gdb_session_replaced": true,
+      "new_latest_session_selected_on_repeat": true,
+      "first_session": "30000000-0000-0000-0000-000000000001",
+      "repeat_session": "00000000-0000-0000-0000-000000000001",
+      "empty_worksession": {
+        "status": "passed",
+        "parent_rows": 0,
+        "child_rows": 0,
+        "error": "public.worksession: нет сессии с заполненным begtime"
+      },
+      "only_null_begtime": {
+        "status": "passed",
+        "parent_rows": 0,
+        "child_rows": 0,
+        "error": "public.worksession: нет сессии с заполненным begtime"
+      }
+    },
+    "first_execution": {
+      "parent_rows": 25,
+      "child_rows": 25,
+      "ses_uid": "30000000-0000-0000-0000-000000000001",
+      "case_sys_ids": {
+        "01_gaussian_wide": [
+          1
+        ],
+        "02_gaussian_narrow": [
+          2
+        ],
+        "03_gaussian_broad": [
+          3
+        ],
+        "04_gaussian_seam": [
+          4
+        ],
+        "05_gaussian_double": [
+          5
+        ],
+        "06_gaussian_close": [
+          6
+        ],
+        "07_gaussian_triple": [
+          7
+        ],
+        "08_triangle_wide": [
+          8
+        ],
+        "09_triangle_narrow": [
+          9
+        ],
+        "10_triangle_asymmetric": [
+          10
+        ],
+        "11_triangle_seam": [
+          11
+        ],
+        "12_triangle_triple": [
+          12
+        ],
+        "13_square_wide": [
+          13
+        ],
+        "14_square_narrow": [
+          14
+        ],
+        "15_square_multiple": [
+          15
+        ],
+        "16_square_seam": [
+          16
+        ],
+        "17_staircase": [
+          17
+        ],
+        "18_spike_single": [
+          18
+        ],
+        "19_spikes_adjacent": [
+          19
+        ],
+        "20_spikes_comb": [
+          20
+        ],
+        "21_spikes_seam": [
+          21
+        ],
+        "22_mixed_all": [
+          22
+        ],
+        "23_mixed_plateau_spikes": [
+          23
+        ],
+        "24_smooth_periodic": [
+          24
+        ],
+        "25_mixed_small_range": [
+          25
+        ]
+      }
+    },
+    "repeat_execution": {
+      "parent_rows": 50,
+      "child_rows": 50,
+      "new_batch_ses_uid": "00000000-0000-0000-0000-000000000001",
+      "case_sys_ids": {
+        "01_gaussian_wide": [
+          1,
+          26
+        ],
+        "02_gaussian_narrow": [
+          2,
+          27
+        ],
+        "03_gaussian_broad": [
+          3,
+          28
+        ],
+        "04_gaussian_seam": [
+          4,
+          29
+        ],
+        "05_gaussian_double": [
+          5,
+          30
+        ],
+        "06_gaussian_close": [
+          6,
+          31
+        ],
+        "07_gaussian_triple": [
+          7,
+          32
+        ],
+        "08_triangle_wide": [
+          8,
+          33
+        ],
+        "09_triangle_narrow": [
+          9,
+          34
+        ],
+        "10_triangle_asymmetric": [
+          10,
+          35
+        ],
+        "11_triangle_seam": [
+          11,
+          36
+        ],
+        "12_triangle_triple": [
+          12,
+          37
+        ],
+        "13_square_wide": [
+          13,
+          38
+        ],
+        "14_square_narrow": [
+          14,
+          39
+        ],
+        "15_square_multiple": [
+          15,
+          40
+        ],
+        "16_square_seam": [
+          16,
+          41
+        ],
+        "17_staircase": [
+          17,
+          42
+        ],
+        "18_spike_single": [
+          18,
+          43
+        ],
+        "19_spikes_adjacent": [
+          19,
+          44
+        ],
+        "20_spikes_comb": [
+          20,
+          45
+        ],
+        "21_spikes_seam": [
+          21,
+          46
+        ],
+        "22_mixed_all": [
+          22,
+          47
+        ],
+        "23_mixed_plateau_spikes": [
+          23,
+          48
+        ],
+        "24_smooth_periodic": [
+          24,
+          49
+        ],
+        "25_mixed_small_range": [
+          25,
+          50
+        ]
+      }
+    },
+    "atomic_failure": {
+      "injected_constraint": "test_reject_last_conv",
+      "parent_rows": 0,
+      "child_rows": 0,
+      "sequence_values_are_not_rolled_back": true
+    },
+    "working_database_checked": false,
+    "limits": "Unknown constraints, custom domains and triggers of the working database are not reproduced.",
+    "temporary_cluster_stopped_and_removed": true,
+    "runtime_build": {
+      "source_url": "https://ftp.postgresql.org/pub/source/v9.4.26/postgresql-9.4.26.tar.bz2",
+      "patches": [],
+      "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+      "build_jobs": 4,
+      "sha256": "f5c014fc4a5c94e8cf11314cbadcade4d84213cfcc82081c9123e1b8847a20b9",
+      "sha256_verified": true,
+      "compile_flags": "-O2 -Wno-error=implicit-int -Wno-error=implicit-function-declaration",
+      "build_environment": "Unset host CPPFLAGS/LDFLAGS to avoid Homebrew libpq16 includes",
+      "adjustments": [
+        "Disable errors for implicit int and implicit function declarations used by legacy configure probes."
+      ],
+      "binpath": "/private/tmp/codex-pg94-4hfno2ed/install/bin",
+      "real_version": "postgres (PostgreSQL) 9.4.26",
+      "tools": {
+        "postgres": "postgres (PostgreSQL) 9.4.26",
+        "initdb": "initdb (PostgreSQL) 9.4.26",
+        "pg_ctl": "pg_ctl (PostgreSQL) 9.4.26",
+        "psql": "psql (PostgreSQL) 9.4.26"
+      },
+      "plpgsql_library": "/private/tmp/codex-pg94-4hfno2ed/install/lib/postgresql/plpgsql.so",
+      "plpgsql_library_exists": true,
+      "build_phase_started_server": false
+    }
+  },
+  "sql_target_version": "9.4"
+}

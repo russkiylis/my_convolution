@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "compiled_header": "convolutions.hpp",
+  "cases": 25,
+  "exact_repacked_payloads": 50,
+  "decoded_lengths_checked": 50,
+  "header_sha256": "58539bd39deff62ae4313de75241515ebdeb7e31a662ab8b1f625e79d958c2e0",
+  "dataset_sha256": "effea340b2d3acbc3a95b73b01e8654bcfbf997fb6ab930cb59027dfecfca0ac"
+}

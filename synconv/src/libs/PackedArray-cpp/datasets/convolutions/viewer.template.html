@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Свёртки · набор для PackedArray</title>
+  <style>
+    :root{--ink:#192b39;--muted:#65737c;--line:#dce3e7;--paper:#f4f6f7;--blue:#235ac6;--orange:#bd5a22;--teal:#117c77;--soft:#eaf0fc;--radius:16px}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit;color:inherit}button,select,input{border:1px solid #bdc9d2;border-radius:8px;background:white}button,select{cursor:pointer}button{padding:9px 13px;min-height:42px}button:hover{background:#eef3f8;border-color:#8396a5}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #93b4f7;outline-offset:3px}a{color:var(--blue)}main{max-width:1400px;margin:auto;padding:38px 32px 52px}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700}h1{font-size:clamp(28px,4vw,42px);line-height:1.14;letter-spacing:-.045em;margin:10px 0 14px;font-weight:720}h2{font-size:23px;letter-spacing:-.025em;line-height:1.25;margin:0}h3{font-size:18px;line-height:1.3;margin:0}.intro{max-width:830px;color:var(--muted);margin:0}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:21px 0 28px}.tag{background:white;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:12px;font-weight:600}.toolbar{display:grid;grid-template-columns:1fr 190px 250px;gap:12px;align-items:end;margin-bottom:18px}.field{display:grid;gap:5px;min-width:0}.field>span{font-size:12px;color:var(--muted);font-weight:600}input[type=search],select{width:100%;min-height:44px;padding:9px 11px}input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;vertical-align:middle;margin:0 6px 0 0;flex-shrink:0}.navigation{display:flex;gap:8px;align-items:center}.navigation select{flex:1;min-width:0}.nav-button{font-size:20px;padding:5px 12px;min-width:43px}.card{background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.case-head{padding:25px 27px;display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.case-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.case-num{font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}.case-description{color:var(--muted);margin:9px 0 0;max-width:850px}.family{white-space:nowrap;background:var(--soft);color:var(--blue);border-radius:6px;font-size:12px;font-weight:650;padding:5px 9px}.mode-bar{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 27px;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#fafbfc}.segmented{display:flex;gap:2px;border:1px solid #bfcbd5;padding:3px;border-radius:10px;background:#edf1f4}.segmented button{border:none;background:transparent;min-height:34px;padding:5px 12px;border-radius:7px;font-size:13px}.segmented button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1a30461a;color:var(--blue);font-weight:650}.range-check{font-size:13px;display:flex;align-items:center;cursor:pointer}.charts{display:grid;grid-template-columns:1fr 1fr}.chart-panel{min-width:0;padding:23px 24px 22px}.chart-panel+.chart-panel{border-left:1px solid var(--line)}.panel-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.payload{font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap}.chart-subtitle{font-size:12px;color:var(--muted);margin:7px 0 15px;min-height:36px}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px;min-height:30px}.legend label{font-size:12px;display:flex;align-items:center;cursor:pointer;gap:5px}.legend input{width:14px;height:14px;margin-right:0}.swatch{width:21px;height:0;border-top:2px solid var(--blue);display:inline-block}.swatch.orange{border-color:var(--orange);border-top-style:dashed}.swatch.context{border-color:#aab8c1}.plot{position:relative;touch-action:pan-y}.plot svg{display:block;width:100%;height:auto;overflow:visible}.plot svg:focus-visible{outline-offset:0}.axis-label{fill:var(--muted);font-size:11px;font-family:inherit}.grid-line{stroke:#e5e9ed;stroke-width:1}.axis-line{stroke:#aab8c1;stroke-width:1}.zero-line{stroke:#8d9dab;stroke-width:1.2}.curve{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.source{stroke:var(--blue);stroke-width:1.8}.decoded{stroke:var(--orange);stroke-width:1.8;stroke-dasharray:5 3}.context-curve{stroke:#aab8c1;stroke-width:1.1;opacity:.55}.error-curve{stroke:var(--orange);stroke-width:1.7}.closure{fill:white;stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke}.crosshair{stroke:#91a2af;stroke-dasharray:3 3;pointer-events:none}.tooltip{min-height:104px;background:#f6f8fa;border:1px solid #e4e9ed;border-radius:8px;margin-top:3px;padding:10px 12px;font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tooltip .hint{color:var(--muted)}.tooltip strong{font-weight:650}.tip-row{display:flex;justify-content:space-between;gap:12px}.tip-value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.tip-foot{color:var(--muted);font-size:11px;margin-top:3px}.stats{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.stat dt{font-size:11px;line-height:1.35;color:var(--muted);margin:0 0 4px}.stat dd{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;margin:0;overflow-wrap:anywhere}.stat dd small{font-weight:400;color:var(--muted);font-size:11px}.chart-note{font-size:12px;color:var(--muted);margin:14px 0 0}.exports{padding:21px 27px;border-top:1px solid var(--line)}.exports-top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.export-actions{display:flex;gap:8px;flex-wrap:wrap}.export-actions button{font-size:12px;min-height:36px;padding:7px 10px}.copy-primary{color:var(--blue)}.code-detail{margin-top:15px}.code-detail summary{font-size:13px;cursor:pointer;color:var(--muted);width:fit-content}.code-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7f9;border:1px solid var(--line);padding:15px;border-radius:9px;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:380px;overflow:auto}.pool-method{margin:20px 0 24px;padding:17px 20px;background:#eaf1f3;border:1px solid #d2e3e6;border-radius:12px;font-size:13px;line-height:1.65}.pool-method strong{font-weight:650}.gallery-header{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 13px;gap:16px}.gallery-header h2{font-size:20px}.gallery-header span{font-size:12px;color:var(--muted)}.gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.mini{display:block;text-align:left;background:white;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px 13px;transition:background .12s,border-color .12s}.mini[aria-pressed=true]{border:2px solid var(--blue);padding:11px 12px;background:#f5f8ff}.mini-name{display:block;line-height:1.35;font-size:12px;font-weight:600;min-height:33px}.mini-family{font-size:10px;color:var(--muted);display:block;margin-top:4px}.mini svg{width:100%;height:51px;display:block;margin:10px 0 0}.mini svg path{fill:none;stroke:var(--blue);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}.footer{margin-top:25px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.empty{padding:30px;color:var(--muted);text-align:center}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:var(--ink);color:white;border-radius:10px;padding:11px 17px;box-shadow:0 5px 24px #15263826;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;font-size:13px;max-width:calc(100vw - 30px);z-index:5}.toast.visible{opacity:1;transform:translate(-50%,0)}
+    @media(min-width:1100px){.chart-panel{padding:25px 27px}.plot{margin-left:-4px;margin-right:-4px}}
+    @media(max-width:1000px){main{padding:28px 22px 40px}.toolbar{grid-template-columns:1fr 190px}.toolbar .search-field{grid-column:1/-1}.gallery{grid-template-columns:repeat(4,minmax(0,1fr))}.charts{grid-template-columns:1fr}.chart-panel+.chart-panel{border-left:0;border-top:1px solid var(--line)}.chart-subtitle{min-height:0}.plot svg{max-height:360px}.stats{grid-template-columns:repeat(6,minmax(0,1fr))}.tooltip{min-height:104px}}
+    @media(max-width:600px){main{padding:24px 14px 32px}h1{font-size:31px}.intro{font-size:14px}.tags{gap:6px;margin-bottom:21px}.tag{font-size:11px;padding:4px 7px}.toolbar{grid-template-columns:1fr;gap:10px}.toolbar .search-field{grid-column:auto}.case-head{padding:20px 18px;display:block}.case-title{gap:7px}.case-title h2{font-size:21px}.family{display:inline-block;margin-top:12px}.case-description{font-size:13px}.mode-bar{padding:12px 16px;gap:12px}.segmented button{padding:5px 10px}.range-check{font-size:12px}.chart-panel{padding:20px 15px}.panel-header h3{font-size:17px}.payload{font-size:12px}.legend{gap:8px 12px}.legend label{font-size:11px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 12px}.stat dd{font-size:13px}.exports{padding:20px 17px}.exports-top h3{font-size:17px}.export-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}.export-actions button{font-size:11px;padding:7px}.pool-method{padding:14px 16px;font-size:12px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gallery-header{align-items:flex-start}.gallery-header span{text-align:right}.mini-name{min-height:33px}.footer{font-size:11px}.tooltip{font-size:11px;padding:9px 10px}.tip-row{gap:7px}.axis-label{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">PackedArray · инженерный набор</div>
+    <h1>Свёртки под увеличением</h1>
+    <p class="intro">Сравни исходный сигнал с восстановленным после упаковки. Полная свёртка хранит каждый отсчёт; спарклайн сначала собирает максимумы в 100 корзин.</p>
+    <div class="tags" id="constants"></div>
+  </header>
+  <section aria-label="Выбор свёртки" class="toolbar">
+    <label class="field"><span>Образец</span><span class="navigation"><button class="nav-button" id="prev" aria-label="Предыдущий образец">←</button><select id="case-select" aria-label="Образец свёртки"></select><button class="nav-button" id="next" aria-label="Следующий образец">→</button></span></label>
+    <label class="field"><span>Семейство</span><select id="family-select"><option value="">Все семейства</option></select></label>
+    <label class="field search-field"><span>Поиск по набору</span><input id="search" type="search" placeholder="Например, гаусс или пик" autocomplete="off"></label>
+  </section>
+  <article class="card" id="case-card" aria-labelledby="case-name">
+    <div class="case-head"><div><div class="case-title"><span class="case-num" id="case-number"></span><h2 id="case-name"></h2></div><p class="case-description" id="case-description"></p></div><span id="case-family" class="family"></span></div>
+    <div class="mode-bar"><div class="segmented" aria-label="Вид графиков"><button id="mode-signal" aria-pressed="true">Сигнал</button><button id="mode-error" aria-pressed="false">Ошибка квантования</button></div><label class="range-check"><input type="checkbox" id="auto-range">Масштаб по данным</label></div>
+    <div class="charts">
+      <section class="chart-panel" aria-labelledby="normal-title">
+        <div class="panel-header"><h3 id="normal-title">Полная свёртка · 8 бит</h3><span class="payload" id="normal-size"></span></div>
+        <p class="chart-subtitle" id="normal-subtitle">361 отсчёт с шагом 1°. Последний отсчёт повторяет первый.</p>
+        <div class="legend" id="normal-legend"></div>
+        <div class="plot" id="normal-plot"></div>
+        <div class="tooltip" id="normal-tooltip" aria-live="polite"></div>
+        <dl class="stats" id="normal-stats"></dl>
+        <p class="chart-note" id="normal-note"></p>
+      </section>
+      <section class="chart-panel" aria-labelledby="sparkline-title">
+        <div class="panel-header"><h3 id="sparkline-title">Спарклайн · 5 бит</h3><span class="payload" id="sparkline-size"></span></div>
+        <p class="chart-subtitle" id="sparkline-subtitle"></p>
+        <div class="legend" id="sparkline-legend"></div>
+        <div class="plot" id="sparkline-plot"></div>
+        <div class="tooltip" id="sparkline-tooltip" aria-live="polite"></div>
+        <dl class="stats" id="sparkline-stats"></dl>
+        <p class="chart-note" id="sparkline-note"></p>
+      </section>
+    </div>
+    <section class="exports" aria-labelledby="export-title"><div class="exports-top"><h3 id="export-title">Данные для кода и PostgreSQL</h3><div class="export-actions"><button class="copy-primary" id="copy-sql-normal">DECODE · 8 бит</button><button class="copy-primary" id="copy-sql-sparkline">DECODE · 5 бит</button><button id="copy-cpp-normal">C++ · исходная</button><button id="copy-cpp-sparkline">C++ · maxPool100</button></div></div><details class="code-detail"><summary>Показать SQL и метаданные выбранного образца</summary><pre id="code-preview"></pre></details></section>
+  </article>
+  <p class="empty" id="empty" hidden>Таких образцов нет. Измени поиск или выбери другое семейство.</p>
+  <aside class="pool-method" id="pool-method"></aside>
+  <section aria-labelledby="gallery-title"><div class="gallery-header"><h2 id="gallery-title">Весь набор</h2><span id="gallery-info"></span></div><div class="gallery" id="gallery"></div></section>
+  <footer class="footer"><span>Стрелки ← → на графике — точный просмотр отсчётов; Home / End — к краям.</span><span>Локально · без сети и внешних библиотек</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="dataset">__DATASET_JSON__</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const data = JSON.parse($('dataset').textContent);
+  const cases = data.cases;
+  // JSON uses short round-trip decimals. Restore the C++ float32 values before
+  // plotting, inspecting exact samples, or subtracting decoded/input values.
+  for (const item of cases) {
+    item.unpacked = item.unpacked.map(Math.fround);
+    for (const kind of ['normal', 'sparkline']) {
+      item[kind].decoded = item[kind].decoded.map(Math.fround);
+      item[kind].min = Math.fround(item[kind].min);
+      item[kind].max = Math.fround(item[kind].max);
+    }
+    item.sparkline.input = item.sparkline.input.map(Math.fround);
+  }
+  const state = { selected: cases[0]?.id, mode: 'signal', autoRange: false, filter: '', family: '', visible: {normal: {input: true, decoded: true}, sparkline: {input: true, decoded: true, context: false}}, points: {normal: 0, sparkline: 0} };
+  const NS = 'http://www.w3.org/2000/svg';
+  const colors = {input: '#235ac6', decoded: '#bd5a22', context: '#aab8c1'};
+  const numeric = v => Number.isFinite(v) ? v.toLocaleString('ru-RU', {maximumSignificantDigits: 6}) : '—';
+  const exact = v => Number.isFinite(v) ? String(v) : '—';
+  const tiny = v => v === 0 ? '0' : Math.abs(v) < .0001 ? v.toExponential(2) : numeric(v);
+  const tick = v => v === 0 ? '0' : Math.abs(v) < .01 ? v.toExponential(1).replace('e+', 'e') : v.toLocaleString('ru-RU', {maximumSignificantDigits: 3});
+  const el = (tag, cls, text) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; };
+  const svgEl = (tag, attrs = {}, text) => { const node = document.createElementNS(NS, tag); for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value); if (text !== undefined) node.textContent = text; return node; };
+  const current = () => cases.find(item => item.id === state.selected);
+  const filtered = () => cases.filter(item => (!state.family || item.family === state.family) && `${item.name} ${item.id} ${item.description} ${item.family}`.toLocaleLowerCase('ru').includes(state.filter));
+  const isClosed = input => input.length > 1 && input[0] === input.at(-1);
+  const sql = payload => `DECODE('${payload.hex}', 'hex')`;
+  const floatLiteral = value => { let str = Math.fround(value).toPrecision(9); if (!/[eE]/.test(str)) { str = str.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); if (!str.includes('.')) str += '.0'; } return str + 'f'; };
+  const cpp = kind => {
+    const item = current(), payload = item[kind], values = kind === 'normal' ? item.unpacked : payload.input;
+    const rows = [];
+    for (let i = 0; i < values.length; i += 8) rows.push('    ' + values.slice(i, i + 8).map(floatLiteral).join(', ') + (i + 8 < values.length ? ',' : ''));
+    const closure = kind === 'normal' ? 'Последнее значение равно первому.' : `maxPool100: ${payload.count} корзин; ${payload.closed ? 'последняя точка замыкает сигнал.' : 'без повторной замыкающей точки.'}`;
+    return `// ${item.id} — ${item.name}\n// Исходная сетка: 0..360 градусов, шаг 1 градус, 361 значение.\n// ${closure}\n// ${payload.count} значений, ${payload.bits_per_value} бит/значение, ${payload.byte_count} байт, padding=${payload.padding_bits} бит.\n// min=${exact(payload.min)}, max=${exact(payload.max)}; границы необходимы для декодирования.\nstd::vector<float> ${kind === 'normal' ? 'unpackedConv' : 'unpackedConvSparkline'} = {\n${rows.join('\n')}\n};\n`;
+  };
+  let toastTimer;
+  function toast(message) { $('toast').textContent = message; $('toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 2600); }
+  async function copy(text, message) {
+    try { if (!navigator.clipboard?.writeText) throw new Error('fallback'); await navigator.clipboard.writeText(text); }
+    catch (_) { const area = el('textarea'); area.value = text; area.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(area); area.select(); const ok = document.execCommand('copy'); area.remove(); if (!ok) { toast('Копирование недоступно. Выдели текст в блоке SQL.'); $('code-preview').closest('details').open = true; return; } }
+    toast(message);
+  }
+  function stat(container, label, value, detail) { const entry = el('div', 'stat'); entry.append(el('dt', '', label)); const dd = el('dd', '', value); if (detail) dd.append(el('small', '', ' ' + detail)); entry.append(dd); container.append(entry); }
+  function renderStats(kind) {
+    const payload = current()[kind], node = $(kind + '-stats'); node.replaceChildren();
+    stat(node, 'Минимум / максимум', `${numeric(payload.min)} / ${numeric(payload.max)}`);
+    stat(node, 'Длина / бит на значение', `${payload.count} / ${payload.bits_per_value}`);
+    stat(node, 'Данные / доп. биты', `${payload.byte_count} Б / ${payload.padding_bits} бит`);
+    stat(node, 'Шаг квантования', tiny(payload.quantization_step));
+    stat(node, 'Макс. |ошибка|', tiny(payload.max_abs_error));
+    stat(node, 'RMSE', tiny(payload.rmse));
+  }
+  function seriesPath(values, angles, x, y, bins) {
+    let path = '';
+    values.forEach((value, i) => {
+      if (bins?.[i]) { const bin = bins[i]; path += `${i ? 'L' : 'M'}${x(bin.start_deg).toFixed(3)},${y(value).toFixed(3)}L${x(bin.end_deg).toFixed(3)},${y(value).toFixed(3)}`; }
+      else path += `${i ? 'L' : 'M'}${x(angles[i]).toFixed(3)},${y(value).toFixed(3)}`;
+    });
+    return path;
+  }
+  function renderLegend(kind) {
+    const node = $(kind + '-legend'); node.replaceChildren();
+    const series = state.mode === 'error' ? [['decoded', 'Восстановленная − входная']] : kind === 'normal' ? [['input', 'Исходная'], ['decoded', 'После 8 бит']] : [['input', 'maxPool100'], ['decoded', 'После 5 бит'], ['context', 'Исходная 361']];
+    for (const [key, label] of series) {
+      const wrapper = el('label'), checkbox = el('input'); checkbox.type = 'checkbox'; checkbox.checked = state.visible[kind][key]; checkbox.dataset.series = `${kind}-${key}`; checkbox.addEventListener('change', () => {state.visible[kind][key] = checkbox.checked; renderChart(kind);});
+      wrapper.append(checkbox, el('span', 'swatch' + (key === 'decoded' ? ' orange' : key === 'context' ? ' context' : '')), el('span', '', label)); node.append(wrapper);
+    }
+  }
+  function renderChart(kind) {
+    const item = current(), payload = item[kind], input = kind === 'normal' ? item.unpacked : payload.input;
+    const angles = kind === 'normal' ? input.map((_, i) => i) : payload.angles_deg;
+    const errors = input.map((v, i) => payload.decoded[i] - v), errorMode = state.mode === 'error';
+    const W = Math.max(280, Math.round($(kind+'-plot').getBoundingClientRect().width)), H = W < 420 ? 266 : 294, margin = {l: W < 420 ? 48 : 57, r: 21, t: 16, b: 41}, plotW = W-margin.l-margin.r, plotH = H-margin.t-margin.b;
+    let lo = 0, hi = 100;
+    if (errorMode) { const extent = Math.max(...errors.map(Math.abs)); hi = extent > 0 ? extent * 1.18 : Math.max(payload.quantization_step / 2, .001); lo = -hi; }
+    else if (state.autoRange) { const all = [...input, ...payload.decoded, ...(kind === 'sparkline' && state.visible.sparkline.context ? item.unpacked : [])]; lo = Math.min(...all); hi = Math.max(...all); const padding = hi === lo ? Math.max(Math.abs(lo) * .06, 1) : (hi-lo)*.09; lo -= padding; hi += padding; }
+    const x = value => margin.l + value/360*plotW, y = value => margin.t + (hi-value)/(hi-lo)*plotH;
+    const svg = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, tabindex:'0', role:'application', 'aria-label': `${kind === 'normal' ? 'Полная свёртка' : 'Спарклайн'}: ${errorMode ? 'ошибка квантования' : 'амплитуда'}. Стрелки влево и вправо выбирают отсчёт, Home и End — первый и последний.`});
+    svg.append(svgEl('title', {}, `${item.name}: ${kind === 'normal' ? '8 бит' : 'maxPool100, 5 бит'}`));
+    const defs = svgEl('defs'), clip = svgEl('clipPath', {id:kind+'-clip'}); clip.append(svgEl('rect',{x:margin.l-3,y:margin.t-3,width:plotW+6,height:plotH+6}));defs.append(clip);svg.append(defs);
+    for (let i=0;i<=4;i++) { const val=lo+(hi-lo)*i/4, py=y(val); svg.append(svgEl('line',{x1:margin.l,x2:W-margin.r,y1:py,y2:py,class:'grid-line'}),svgEl('text',{x:margin.l-10,y:py+4,'text-anchor':'end',class:'axis-label'},tick(val))); }
+    for (const angle of W < 420 ? [0,90,180,270,360] : [0,60,120,180,240,300,360]) { const px=x(angle);svg.append(svgEl('line',{x1:px,x2:px,y1:margin.t,y2:H-margin.b,class:'grid-line'}),svgEl('text',{x:px,y:H-margin.b+22,'text-anchor':'middle',class:'axis-label'},String(angle)+'°')); }
+    svg.append(svgEl('line',{x1:margin.l,x2:W-margin.r,y1:H-margin.b,y2:H-margin.b,class:'axis-line'}),svgEl('text',{x:margin.l,y:3,class:'axis-label'},errorMode?'Δ':'A'));
+    if (lo<0 && hi>0) svg.append(svgEl('line',{x1:margin.l,x2:W-margin.r,y1:y(0),y2:y(0),class:'zero-line'}));
+    const curves = svgEl('g',{'clip-path':`url(#${kind}-clip)`});
+    const bins = kind === 'sparkline' ? payload.bins : null;
+    if (!errorMode && kind === 'sparkline' && state.visible.sparkline.context) curves.append(svgEl('path',{d:seriesPath(item.unpacked,item.unpacked.map((_,i)=>i),x,y),class:'curve context-curve'}));
+    if (!errorMode && state.visible[kind].input) curves.append(svgEl('path',{d:seriesPath(input,angles,x,y,bins),class:'curve source'}));
+    if (state.visible[kind].decoded) curves.append(svgEl('path',{d:seriesPath(errorMode?errors:payload.decoded,angles,x,y,bins),class:'curve '+(errorMode?'error-curve':'decoded')}));
+    if (((kind === 'normal' && isClosed(input)) || (kind === 'sparkline' && payload.closed)) && (state.visible[kind].decoded || (!errorMode && state.visible[kind].input))) { const at=input.length-1, value=errorMode?errors[at]:state.visible[kind].decoded?payload.decoded[at]:input[at]; curves.append(svgEl('circle',{cx:x(angles[at]),cy:y(value),r:4,class:'closure'})); }
+    svg.append(curves);
+    const crosshair = svgEl('g',{visibility:'hidden'}), rule=svgEl('line',{y1:margin.t,y2:H-margin.b,class:'crosshair'}), pointA=svgEl('circle',{r:3.5,fill:colors.input,stroke:'white','stroke-width':1.5}), pointB=svgEl('circle',{r:3.5,fill:colors.decoded,stroke:'white','stroke-width':1.5}); crosshair.append(rule,pointA,pointB);svg.append(crosshair);
+    const hit = svgEl('rect',{x:margin.l,y:margin.t,width:plotW,height:plotH,fill:'transparent',style:'cursor:crosshair'}); svg.append(hit);
+    const plot=$(kind+'-plot'); plot.replaceChildren(svg);
+    function inspect(index) {
+      index=Math.max(0,Math.min(input.length-1,index));state.points[kind]=index;
+      const px=x(angles[index]); crosshair.setAttribute('visibility','visible');rule.setAttribute('x1',px);rule.setAttribute('x2',px);
+      pointA.setAttribute('cx',px);pointA.setAttribute('cy',y(input[index]));pointA.setAttribute('visibility',!errorMode && state.visible[kind].input?'visible':'hidden');
+      pointB.setAttribute('cx',px);pointB.setAttribute('cy',y(errorMode?errors[index]:payload.decoded[index]));pointB.setAttribute('visibility',state.visible[kind].decoded?'visible':'hidden');
+      const tip=$(kind+'-tooltip');tip.replaceChildren();
+      const head=el('strong','',kind==='normal'?`${angles[index]}° · отсчёт ${index}${index===input.length-1?' · замыкание':''}`:`Корзина ${index+1} / ${input.length} · ${numeric(angles[index])}°`);tip.append(head);
+      for (const [label,value] of [[kind==='normal'?'Исходная':'maxPool100',input[index]],['Восстановленная',payload.decoded[index]],['Δ (восст. − вход)',errors[index]]]) { const row=el('div','tip-row');row.append(el('span','',label),el('span','tip-value',exact(value)));tip.append(row); }
+      if (bins?.[index]) {const bin=bins[index];tip.append(el('div','tip-foot',`Входные индексы ${bin.start_index}…${bin.end_index_exclusive-1}; пик в ${bin.peak_index}°. Ступень [${numeric(bin.start_deg)}°, ${numeric(bin.end_deg)}°).`));}
+    }
+    function indexAt(angle) {
+      if (kind==='normal') return Math.round(angle);
+      const binIndex = payload.bins?.findIndex(bin=>bin && angle>=bin.start_deg && angle<bin.end_deg);
+      if (binIndex>=0) return binIndex;
+      return angles.reduce((nearest,a,i)=>Math.abs(a-angle)<Math.abs(angles[nearest]-angle)?i:nearest,0);
+    }
+    svg.addEventListener('pointermove',event=>{const rect=svg.getBoundingClientRect();const cursor=(event.clientX-rect.left)/rect.width*W;inspect(indexAt(Math.max(0,Math.min(360,(cursor-margin.l)/plotW*360))));});
+    svg.addEventListener('pointerdown',()=>svg.focus({preventScroll:true}));
+    svg.addEventListener('focus',()=>inspect(state.points[kind]));
+    svg.addEventListener('keydown',event=>{let index=state.points[kind];if(event.key==='ArrowRight')index+=event.shiftKey?10:1;else if(event.key==='ArrowLeft')index-=event.shiftKey?10:1;else if(event.key==='Home')index=0;else if(event.key==='End')index=input.length-1;else return;event.preventDefault();inspect(index);});
+    const tip=$(kind+'-tooltip');tip.replaceChildren(el('span','hint','Наведи на график или выдели его клавишей Tab. Стрелки ← → покажут точные значения; Shift ускоряет просмотр.'));
+  }
+  function updateCode() {
+    const item=current();
+    const blocks=['normal','sparkline'].map(kind=>{const p=item[kind];return `-- ${kind==='normal'?'Полная свёртка':'Спарклайн maxPool100'} · ${item.id}\n-- count=${p.count}, bits_per_value=${p.bits_per_value}, byte_count=${p.byte_count}, padding_bits=${p.padding_bits}\n-- min=${exact(p.min)}, max=${exact(p.max)}\n-- При чтении передай count, bits_per_value, min, max декодеру.\n${sql(p)}`;});
+    $('code-preview').textContent=blocks.join('\n\n');
+  }
+  function renderCurrent() {
+    const item=current(); if(!item)return;
+    $('case-number').textContent=String(cases.indexOf(item)+1).padStart(2,'0')+' / '+cases.length;
+    $('case-name').textContent=item.name;$('case-description').textContent=item.description;$('case-family').textContent=item.family;
+    $('case-select').value=item.id;
+    const list=filtered(),position=list.findIndex(v=>v.id===item.id);$('prev').disabled=position<=0;$('next').disabled=position>=list.length-1;
+    $('mode-signal').setAttribute('aria-pressed',String(state.mode==='signal'));$('mode-error').setAttribute('aria-pressed',String(state.mode==='error'));
+    $('normal-size').textContent=`${item.normal.count} → ${item.normal.byte_count} Б`;$('sparkline-size').textContent=`${item.sparkline.count} → ${item.sparkline.byte_count} Б`;
+    $('normal-subtitle').textContent=state.mode==='error'?'Ошибка на исходной сетке 0…360°: восстановленное значение минус исходное.':'361 отсчёт с шагом 1°. Последний отсчёт повторяет первый.';
+    $('sparkline-subtitle').textContent=state.mode==='error'?'Ошибка относительно maxPool100, на сетке корзин. Потеря деталей при pooling сюда не входит.':`${item.sparkline.count} максимумов. Ступени показывают границы корзин; ${item.sparkline.closed?'есть повторная замыкающая точка.':'повторной точки замыкания нет.'}`;
+    $('normal-note').textContent='Пустой круг в 360° отмечает замыкающий отсчёт. Байты в карточке — только упакованные значения, без метаданных.';
+    $('sparkline-note').textContent=`Шаг квантования и ошибки рассчитаны для ${item.sparkline.count} максимумов после pooling. ${item.sparkline.padding_bits} незначащих бита дополняют последний байт.`;
+    for(const kind of ['normal','sparkline']){renderLegend(kind);renderChart(kind);renderStats(kind);} updateCode();
+    document.querySelectorAll('.mini').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.id===item.id)));
+  }
+  function select(id) {state.selected=id;state.points={normal:0,sparkline:0};renderCurrent();}
+  function renderGallery(list) {
+    const gallery=$('gallery');gallery.replaceChildren();
+    for(const item of list){
+      const button=el('button','mini');button.dataset.id=item.id;button.setAttribute('aria-pressed',String(item.id===state.selected));button.setAttribute('aria-label',`${item.name}; ${item.family}`);
+      button.append(el('span','mini-name',String(cases.indexOf(item)+1).padStart(2,'0')+' · '+item.name),el('span','mini-family',item.family));
+      const svg=svgEl('svg',{viewBox:'0 0 190 53','aria-hidden':'true',preserveAspectRatio:'none'});svg.append(svgEl('line',{x1:0,x2:190,y1:51,y2:51,stroke:'#e5e9ed'}),svgEl('path',{d:item.unpacked.map((v,i)=>(i?'L':'M')+(i/360*190).toFixed(2)+','+(50-v/100*47).toFixed(2)).join('')}));button.append(svg);button.addEventListener('click',()=>select(item.id));gallery.append(button);
+    }
+    $('gallery-info').textContent=`${list.length} из ${cases.length} · общая шкала 0…100`;
+  }
+  function applyFilters() {
+    const list=filtered();const selectNode=$('case-select');selectNode.replaceChildren();for(const item of list){const option=el('option','',String(cases.indexOf(item)+1).padStart(2,'0')+' · '+item.name);option.value=item.id;selectNode.append(option);}
+    $('empty').hidden=list.length>0;$('case-card').hidden=list.length===0;
+    if(list.length && !list.some(item=>item.id===state.selected))state.selected=list[0].id;
+    renderGallery(list);if(list.length)renderCurrent();
+  }
+  for(const text of [`${cases.length} образцов`,'0…360° · шаг 1°','361 отсчёт · край замкнут','Значения в 0…100','8 бит / 5 бит'])$('constants').append(el('span','tag',text));
+  for(const family of [...new Set(cases.map(item=>item.family))]){const option=el('option','',family);option.value=family;$('family-select').append(option);}
+  $('pool-method').append(el('strong','','Как читается maxPool100. '),document.createTextNode('Из каждой корзины i = 0…99 берётся максимум индексов [floor(i × 360 / 100), floor((i + 1) × 360 / 100)). '),document.createTextNode('Максимум показан горизонтальной ступенью по границам корзины. Подсказка указывает центр позиции и исходный индекс максимума. '+(data.constants.sparkline_closed?'Сохранена замыкающая точка.':'Повторный исходный отсчёт в 360° не участвует в pooling; все 100 значений — самостоятельные корзины.')));
+  $('case-select').addEventListener('change',event=>select(event.target.value));
+  $('family-select').addEventListener('change',event=>{state.family=event.target.value;applyFilters();});
+  $('search').addEventListener('input',event=>{state.filter=event.target.value.trim().toLocaleLowerCase('ru');applyFilters();});
+  $('prev').addEventListener('click',()=>{const list=filtered(),i=list.findIndex(item=>item.id===state.selected);if(i>0)select(list[i-1].id);});
+  $('next').addEventListener('click',()=>{const list=filtered(),i=list.findIndex(item=>item.id===state.selected);if(i<list.length-1)select(list[i+1].id);});
+  for(const mode of ['signal','error'])$('mode-'+mode).addEventListener('click',()=>{state.mode=mode;renderCurrent();});
+  $('auto-range').addEventListener('change',event=>{state.autoRange=event.target.checked;for(const kind of ['normal','sparkline'])renderChart(kind);});
+  for(const kind of ['normal','sparkline']){$('copy-sql-'+kind).addEventListener('click',()=>copy(sql(current()[kind]),`DECODE · ${current()[kind].bits_per_value} бит скопирован`));$('copy-cpp-'+kind).addEventListener('click',()=>copy(cpp(kind),kind==='normal'?'std::vector<float> unpackedConv скопирован':'std::vector<float> unpackedConvSparkline скопирован'));}
+  let resizeTimer;
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!current() || $('case-card').hidden)return;for(const kind of ['normal','sparkline'])renderChart(kind);},100);});
+  applyFilters();
+})();
+</script>
+</body>
+</html>

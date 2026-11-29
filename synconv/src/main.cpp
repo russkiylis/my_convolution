@@ -4,8 +4,11 @@
 #include "CLI11.hpp"
 #include "generatesubcommand.h"
 #include "createconfigsubcommand.h"
+#include "detail.h"
+#include "generator.h"
 #include "subcommand.h"
 #include "global.h"
+#include "VectorPacker.h"
 
 int main(const int argc, char** argv) {
 
@@ -56,10 +59,90 @@ int main(const int argc, char** argv) {
     }
 
     if (generateSubcommand->subApp()->parsed()) {
+
         if (g_verbosity > 1) {
             std::cerr << "Начало генерации..." << std::endl;
         }
-        // TODO: ЭТО МЕСТО ПОДКЛЮЧЕНИЯ САМОГО ГЕНЕРАТОРА
+
+        // ЭТО МЕСТО ПОДКЛЮЧЕНИЯ САМОГО ГЕНЕРАТОРА
+        synconv::Generator::Config generatorConfig;
+        generatorConfig.horizontal.minDeg = std::get<0>(g_synconvConfig.bounds);
+        generatorConfig.horizontal.maxDeg = std::get<1>(g_synconvConfig.bounds);
+        generatorConfig.horizontal.stepDeg = std::stod(std::get<0>(g_synconvConfig.steps));
+
+        generatorConfig.vertical.minDeg = std::get<2>(g_synconvConfig.bounds);
+        generatorConfig.vertical.maxDeg = std::get<3>(g_synconvConfig.bounds);
+        generatorConfig.vertical.stepDeg = std::stod(std::get<1>(g_synconvConfig.steps));
+
+        for (auto& peak : g_synconvConfig.peaks) {
+            synconv::Generator::Peak peakConfig{};
+
+            std::string peakType = std::get<0>(peak);
+            double peakBearing = std::get<1>(peak);
+            double peakAngle = std::get<2>(peak);
+            double peakAmplitude = std::get<3>(peak);
+            double peakWidth = std::get<4>(peak);
+
+            if (peakType == "gauss") {
+                peakConfig.shape = synconv::Generator::PeakShape::gaussian;
+            } else if (peakType == "triangle") {
+                peakConfig.shape = synconv::Generator::PeakShape::triangle;
+            } else if (peakType == "rectangle") {
+                peakConfig.shape = synconv::Generator::PeakShape::rectangle;
+            }
+
+            peakConfig.azimuthDeg = peakBearing;
+            peakConfig.elevationDeg = peakAngle;
+            peakConfig.amplitude = peakAmplitude;
+            peakConfig.widthDeg = peakWidth;
+
+            generatorConfig.peaks.push_back(peakConfig);
+        }
+
+        for (auto& noise : g_synconvConfig.noises) {
+            synconv::Generator::Noise noiseConfig;
+
+            std::string noiseType = std::get<0>(noise);
+            double noiseParam1 = std::get<1>(noise);    // Матожидание либо минимум
+            double noiseParam2 = std::get<2>(noise);    // СКО либо максимум
+
+            if (noiseType == "normal") {
+                noiseConfig = synconv::Generator::NormalNoise {noiseParam1, noiseParam2};
+            } else if (noiseType == "uniform") {
+                noiseConfig = synconv::Generator::UniformNoise {noiseParam1, noiseParam2};
+            }
+
+            generatorConfig.noises.push_back(noiseConfig);
+        }
+
+        if (g_synconvConfig.useSeed) {
+            generatorConfig.seed = g_synconvConfig.seed;
+        }
+
+        // Генерация и запаковка
+        PackedArrayCpp::VectorPacker<double, uint32_t> packer (g_synconvConfig.bitsPerValue);
+        auto packedConv = packer.pack(synconv::Generator::generate(generatorConfig));
+
+        std::string hex;
+        std::array<PackedArrayCpp::detail::HexPair, 256> lut{};
+        for (std::size_t i = 0; i < 256; ++i) {
+            constexpr char hexDigits[] = "0123456789abcdef";
+            lut[i].c[0] = hexDigits[(i >> 4) & 0x0F]; // Старшая 4-битная половинка
+            lut[i].c[1] = hexDigits[i & 0x0F];        // Младшая 4-битная половинка
+        }
+
+        for (auto& cw : packedConv) {
+            for (int mover = 24; mover >= 0; mover -= 8) {
+                uint32_t mask = 255u << mover;
+
+                uint32_t extractedByte = (cw & mask) >> mover;
+                hex += lut[extractedByte].c[0];
+                hex += lut[extractedByte].c[1];
+            }
+        }
+
+        // TODO: А тут вместо простого хекса надо будет ещё выводить csvшку со всеми значениями
+        std::cout << hex;
     }
 
     return 0;

@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "engine": "postgres (PostgreSQL) 16.15 (Homebrew)",
+  "rows_read_back": 25,
+  "bytea_payloads_checked": 50,
+  "real_arrays_checked": 50,
+  "metadata_checked": true,
+  "database": "isolated temporary cluster; local Unix socket only; stopped and removed",
+  "dataset_sha256": "effea340b2d3acbc3a95b73b01e8654bcfbf997fb6ab930cb59027dfecfca0ac"
+}

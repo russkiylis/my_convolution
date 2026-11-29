@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "simulation": "in-memory DOM model; no browser/render/network",
+  "widths": [
+    540,
+    312
+  ],
+  "cases_selected_per_width": 25,
+  "checks_at_least": 714,
+  "coverage": [
+    "actual data.json contract",
+    "all case selection",
+    "float32 exact tooltips",
+    "Home/End/arrows/Shift",
+    "signal/error",
+    "legends",
+    "families",
+    "case-insensitive search",
+    "empty filter",
+    "SQL exact hex",
+    "both C++ vectors float32 roundtrip",
+    "pointer bin mapping",
+    "range toggle",
+    "no nonfinite path geometry"
+  ],
+  "rendered_visual_qa": false,
+  "dataset_sha256": "effea340b2d3acbc3a95b73b01e8654bcfbf997fb6ab930cb59027dfecfca0ac",
+  "template_sha256": "41e40e0d4ed3fd4f21f99dfc688f81f8e8aed15ad2829ad4ddb57cb5a2995bc7",
+  "viewer_sha256": "f093a056f209a042e9321572522a9f94f06030b88a66e11f2be40a6337730632",
+  "browser_check_limitation": "Browser tool URL policy rejected file protocol navigation. No workaround attempted."
+}
