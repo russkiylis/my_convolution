@@ -17,7 +17,7 @@ GenerateSubcommand::GenerateSubcommand(CLI::App* app)
     m_subApp = app->add_subcommand("generate", "Эта команда нужна для непосредственной генерации синтетической свёртки "
                                                "либо из файла конфигурации, либо посредством ввода флагов. "
                                                "На выходе может быть как csv-строка со всеми данными о свёртке "
-                                               "В формате [bitsPerValue],[stepH],[stepV],[minBearing],[maxBearing],[minAngle],[maxAngle],[rows],[cols],[convMin],[convMax],[conv] "
+                                               "В формате [minBearing],[maxBearing],[minAngle],[maxAngle],[stepH],[stepV],[bitsPerValue],[rows],[cols],[convMin],[convMax],[conv] "
                                                "либо только свёртка. Свёртка выводится пожатой и в hex-формате."
                                                "")->group("Подкоманды");
     m_subApp->fallthrough(true);

@@ -74,11 +74,11 @@ public:
 
     std::vector<CLI::ConfigItem> from_config(std::istream& input) const override
     {
-        std::vector<CLI::ConfigItem> items;
+        std::vector<CLI::ConfigItem> configItems;
         std::unordered_map<std::string, std::size_t> positions;
         for (auto& field : CLI::ConfigTOML::from_config(input)) {
             if (!field.parents.empty()) {
-                items.push_back(std::move(field));
+                configItems.push_back(std::move(field));
                 continue;
             }
             // Старые версии create-config записывали verbose вместе с параметрами генерации.
@@ -104,17 +104,17 @@ public:
                 }
             }
 
-            const auto [position, first] = positions.try_emplace(field.name, items.size());
+            const auto [position, first] = positions.try_emplace(field.name, configItems.size());
             if (first) {
-                items.push_back(std::move(field));
+                configItems.push_back(std::move(field));
             } else if (width != 0) {
-                auto& values = items[position->second].inputs;
+                auto& values = configItems[position->second].inputs;
                 values.insert(values.end(), field.inputs.begin(), field.inputs.end());
             } else {
                 throw CLI::ConfigError(field.name + ": параметр указан в конфигурации несколько раз");
             }
         }
-        return items;
+        return configItems;
     }
 };
 } // namespace
@@ -262,26 +262,26 @@ void Subcommand::registerConfigOptions(CLI::App& options)
     ->check(CLI::Range(-90,90).application_index(3).description("minУМ в пределах [-90 90]"))
     ->default_val(g_synconvConfig.bounds);
 
-    // Добавление шага
     options.add_option_function<std::pair<std::string, std::string>>("--steps",
-    [](std::pair<std::string, std::string> const &steps)
-    {
-        g_synconvConfig.steps = steps;
+                                                                     [](std::pair<std::string, std::string> const &steps)
+                                                                     {
+                                                                         g_synconvConfig.steps = steps;
 
-        if (g_verbosity > 1) {
-            std::cerr << "Добавлены шаги [stepH:stepV]:["
-            << std::get<0>(steps) << ":"
-            << std::get<1>(steps) << "]"
-            << std::endl;
-        }
-    },
-    "Добавить шаги градусной сетки. Пример: --steps 1 1"
-    )
-    ->type_name("[stepH:stepV]")
-    ->allow_extra_args(false)
-    ->group("Настройка сетки")
-    ->check(CLI::IsMember({"0.1", "0.25", "0.5", "1", "5"}))
-    ->default_val(g_synconvConfig.steps);
+                                                                         if (g_verbosity > 1) {
+                                                                             std::cerr << "Добавлены шаги [stepH:stepV]:["
+                                                                                 << std::get<0>(steps) << ":"
+                                                                                 << std::get<1>(steps) << "]"
+                                                                                 << std::endl;
+                                                                             }
+                                                                     },
+                                                                     "Добавить шаги градусной сетки. Пример: --steps 1 1"
+           )
+           ->type_name("[stepH:stepV]")
+           ->allow_extra_args(false)
+           ->group("Настройка сетки")
+           ->check(CLI::IsMember({"0.1", "0.25", "0.5", "1", "5"}))
+           ->default_val(g_synconvConfig.steps);
+    // Добавление шага
 
     // Добавление количества битов на значение
     options.add_option_function<int>("-b, --bits",

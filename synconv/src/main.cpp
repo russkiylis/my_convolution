@@ -10,6 +10,23 @@
 #include "global.h"
 #include "VectorPacker.h"
 
+template
+<typename T>
+void joinStringsCsv(std::string& resultString, T arg)
+{
+    resultString += arg;
+}
+
+template
+<typename T, typename ...Ts>
+void joinStringsCsv(std::string& resultString, T& arg1, Ts&... args)
+{
+    resultString += std::to_string(arg1);
+    resultString += ',';
+
+    joinStringsCsv(resultString, args...);
+}
+
 int main(const int argc, char** argv) {
 
     CLI::App app{"CLI-программа для создания синтетических свёрток. Made with love by russkiylis, ChatGPT Astra 6.2 & Gemini 4 Hydrogen, copyleft (ɔ) 2026"};
@@ -121,6 +138,14 @@ int main(const int argc, char** argv) {
 
         // Генерация и запаковка
         PackedArrayCpp::VectorPacker<double, uint32_t> packer (g_synconvConfig.bitsPerValue);
+        std::vector<double> unpackedConv = synconv::Generator::generate(generatorConfig);
+        auto [minConv, maxConv] = std::minmax_element(unpackedConv.begin(), unpackedConv.end());
+        auto bearingRange = generatorConfig.horizontal.maxDeg - generatorConfig.horizontal.minDeg;
+        auto angleRange = generatorConfig.vertical.maxDeg - generatorConfig.vertical.minDeg;
+        int cols = bearingRange / generatorConfig.horizontal.stepDeg + 1;
+        int rows = angleRange / generatorConfig.vertical.stepDeg + 1;
+
+
         auto packedConv = packer.pack(synconv::Generator::generate(generatorConfig));
 
         std::string hex;
@@ -141,8 +166,25 @@ int main(const int argc, char** argv) {
             }
         }
 
-        // TODO: А тут вместо простого хекса надо будет ещё выводить csvшку со всеми значениями
-        std::cout << hex;
+        if (g_synconvConfig.onlyConv) {
+            std::cout << hex;
+        } else {
+            std::string output;
+            joinStringsCsv(output,
+                generatorConfig.horizontal.minDeg,
+                generatorConfig.horizontal.maxDeg,
+                generatorConfig.vertical.minDeg,
+                generatorConfig.vertical.maxDeg,
+                generatorConfig.horizontal.stepDeg,
+                generatorConfig.vertical.stepDeg,
+                g_synconvConfig.bitsPerValue,
+                rows,
+                cols,
+                *minConv,
+                *maxConv,
+                hex);
+            std::cout << output;
+        }
     }
 
     return 0;
