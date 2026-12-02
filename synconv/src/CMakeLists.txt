@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(synconv
-        VERSION 0.1.0
+        VERSION 1.0.0
         DESCRIPTION "CLI-реализация генератора синтетических свёрток"
         LANGUAGES CXX
 )
@@ -56,3 +56,36 @@ endif()
 
 add_subdirectory(libs)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../third-party" "${CMAKE_CURRENT_BINARY_DIR}/third-party")
+
+
+
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+
+option(ENABLE_DEB "Включить сборку deb-пакета" ON)
+if (ENABLE_DEB)
+    install(TARGETS synconv
+            RUNTIME DESTINATION bin
+            LIBRARY DESTINATION lib
+    )
+
+    set(CPACK_GENERATOR "DEB")
+    set(CPACK_PACKAGE_NAME "synconv")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_CONTACT "russkiylis <mrddiaminer@gmail.com>")
+    set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "CLI-программа для создания синтетических свёрток. Made with love by russkiylis, ChatGPT Astra 6.2 & Gemini 4 Hydrogen, copyleft (ɔ) 2026")
+    set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+
+    include(CPack)
+
+    add_custom_target(package_deb
+            COMMAND ${CMAKE_CPACK_COMMAND} -G DEB --config CPackConfig.cmake
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+            DEPENDS synconv
+            COMMENT "Сборка .deb пакета через CPack..."
+    )
+
+endif()
+
+endif()
