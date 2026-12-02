@@ -74,6 +74,23 @@ GenerateSubcommand::GenerateSubcommand(CLI::App* app)
     ->capture_default_str()
     ->group("Настройка ввода/вывода");
 
+    // опция для вывода пожатой свёртки вместо обычной
+    m_subApp->add_flag_function("--sparkline-conv",
+        [](const bool value)
+        {
+            g_synconvConfig.sparklineConv = value;
+
+            if (g_verbosity > 1) {
+                std::cerr << "Выводить спарклайн-свёртку вместо обычной:"
+                << value
+                << std::endl;
+            }
+        },
+        "Выводить ли пожатую до 100 значий x 5 бит спарклайн-свёртку вместо обычной")
+    ->configurable(false)
+    ->capture_default_str()
+    ->group("Настройка ввода/вывода");
+
     registerConfigOptions(*m_subApp);
 }
 } // synconv

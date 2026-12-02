@@ -44,6 +44,9 @@ struct SynconvConfig
     // Выводить ли только свёртку, либо полный csv-строку всех необходимых для последующей распаковки значений
     bool onlyConv {false};
 
+    // Выводить ли спарклайн-свёртку вместо обычной
+    bool sparklineConv {false};
+
     // Семечко для генерации шума
     uint32_t seed;
     bool useSeed {false};

@@ -4,6 +4,7 @@
 #include "CLI11.hpp"
 #include "generatesubcommand.h"
 #include "createconfigsubcommand.h"
+#include "dbsparklineconvpacker.h"
 #include "detail.h"
 #include "generator.h"
 #include "subcommand.h"
@@ -77,7 +78,8 @@ int main(const int argc, char** argv) {
 
     if (generateSubcommand->subApp()->parsed()) {
 
-        if (g_verbosity > 1) {
+        auto begTime = std::chrono::steady_clock::now();
+        if (g_verbosity > 0) {
             std::cerr << "Начало генерации..." << std::endl;
         }
 
@@ -137,22 +139,31 @@ int main(const int argc, char** argv) {
         }
 
         // Генерация и запаковка
-        PackedArrayCpp::VectorPacker<double, uint32_t> packer (g_synconvConfig.bitsPerValue);
+        PackedArrayCpp::VectorPacker<double, uint32_t> packer (g_synconvConfig.sparklineConv ? 5 : g_synconvConfig.bitsPerValue);
         std::vector<double> unpackedConv = synconv::Generator::generate(generatorConfig);
-        auto [minConv, maxConv] = std::minmax_element(unpackedConv.begin(), unpackedConv.end());
+        auto [minConvIt, maxConvIt] = std::minmax_element(unpackedConv.begin(), unpackedConv.end());
+        auto minConv = *minConvIt;
+        auto maxConv = *maxConvIt;
         auto bearingRange = generatorConfig.horizontal.maxDeg - generatorConfig.horizontal.minDeg;
         auto angleRange = generatorConfig.vertical.maxDeg - generatorConfig.vertical.minDeg;
         int cols = bearingRange / generatorConfig.horizontal.stepDeg + 1;
         int rows = angleRange / generatorConfig.vertical.stepDeg + 1;
 
-
-        auto packedConv = packer.pack(synconv::Generator::generate(generatorConfig));
+        std::vector<uint32_t> packedConv;
+        if (g_synconvConfig.sparklineConv) {
+            // Если свёртку хотим видеть спарклайновую, пакуем её
+            DbSparklineConvPacker::getSparklineConv(unpackedConv, cols);
+            g_synconvConfig.bitsPerValue = 5;
+            cols = 100;
+            rows = 1;
+        }
+        packedConv = packer.pack(unpackedConv);
 
         std::string hex;
         std::array<PackedArrayCpp::detail::HexPair, 256> lut{};
         for (std::size_t i = 0; i < 256; ++i) {
             constexpr char hexDigits[] = "0123456789abcdef";
-            lut[i].c[0] = hexDigits[(i >> 4) & 0x0F]; // Старшая 4-битная половинка
+            lut[i].c[0] = hexDigits[i >> 4 & 0x0F]; // Старшая 4-битная половинка
             lut[i].c[1] = hexDigits[i & 0x0F];        // Младшая 4-битная половинка
         }
 
@@ -180,10 +191,18 @@ int main(const int argc, char** argv) {
                 g_synconvConfig.bitsPerValue,
                 rows,
                 cols,
-                *minConv,
-                *maxConv,
+                minConv,
+                maxConv,
                 hex);
-            std::cout << output;
+            std::cout << output << std::endl;
+        }
+
+        auto endTime = std::chrono::steady_clock::now();
+
+        if (g_verbosity > 0) {
+            auto elapsedTime = endTime - begTime;
+            auto us = std::chrono::duration_cast<std::chrono::microseconds>(elapsedTime).count();
+            std::cerr << "Затраченное время: " << us << "мкс" << std::endl;
         }
     }
 
