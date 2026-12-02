@@ -11,10 +11,16 @@ endforeach()
 file(MAKE_DIRECTORY "${PACKER_PROBE_WORK_DIR}")
 
 function(check_compilation word_type result_var diagnostics_var)
+    if(PACKER_MSVC)
+        set(compile_flags /nologo /std:c++17 /Zs "/I${PACKER_SOURCE_DIR}" "/DTEST_WORD_TYPE=${word_type}")
+    else()
+        set(compile_flags -std=c++17 -fsyntax-only "-I${PACKER_SOURCE_DIR}" "-DTEST_WORD_TYPE=${word_type}")
+        if(PACKER_SYSROOT)
+            list(APPEND compile_flags -isysroot "${PACKER_SYSROOT}")
+        endif()
+    endif()
     execute_process(
-        COMMAND "${PACKER_CXX_COMPILER}" -std=c++17 -fsyntax-only
-            "-I${PACKER_SOURCE_DIR}" "-DTEST_WORD_TYPE=${word_type}"
-            "${PACKER_PROBE_SOURCE}"
+        COMMAND "${PACKER_CXX_COMPILER}" ${compile_flags} "${PACKER_PROBE_SOURCE}"
         WORKING_DIRECTORY "${PACKER_PROBE_WORK_DIR}"
         RESULT_VARIABLE compile_result
         OUTPUT_VARIABLE compile_stdout

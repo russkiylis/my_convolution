@@ -15,9 +15,9 @@ TEST(PolarPeakTest, AllMeridiansHaveTheSameProfileAroundEitherPole)
 {
     constexpr double amplitude = 16.0;
     constexpr double width = 0.5;
-    constexpr std::size_t columns = 73; // 0..360 by 5 degrees
+    constexpr std::size_t columns = 361; // 0..360 by 1 degree
     Config config;
-    config.horizontal = {0, 360, 5};
+    config.horizontal = {0, 360, 1};
 
     for (const double pole : {-90.0, 90.0}) {
         SCOPED_TRACE(pole);
@@ -50,7 +50,7 @@ TEST(PolarPeakTest, AllMeridiansHaveTheSameProfileAroundEitherPole)
 
                 for (std::size_t h = 0; h < columns; ++h)
                     ASSERT_NEAR(samples[row * columns + h], expected, 1e-10)
-                        << "elevation=" << elevation << " azimuth=" << h * 5;
+                        << "elevation=" << elevation << " azimuth=" << h;
             }
         }
     }
@@ -58,9 +58,9 @@ TEST(PolarPeakTest, AllMeridiansHaveTheSameProfileAroundEitherPole)
 
 TEST(PolarPeakTest, ZeroWidthPeakCoversTheEntirePoleAndOnlyThePole)
 {
-    constexpr std::size_t columns = 73;
+    constexpr std::size_t columns = 361;
     Config config;
-    config.horizontal = {0, 360, 5};
+    config.horizontal = {0, 360, 1};
     for (const double pole : {-90.0, 90.0}) {
         SCOPED_TRACE(pole);
         config.vertical = pole < 0 ? Axis{-90, -89.5, 0.5} : Axis{89.5, 90, 0.5};
@@ -81,13 +81,13 @@ TEST(PolarPeakTest, ZeroWidthPeakCoversTheEntirePoleAndOnlyThePole)
 TEST(PolarPeakTest, OffPolePeakStillDistinguishesMeridians)
 {
     Config config;
-    config.horizontal = {0, 180, 5};
+    config.horizontal = {0, 180, 1};
     for (const double elevation : {-89.5, 89.5}) {
         SCOPED_TRACE(elevation);
         config.vertical = {elevation, elevation, 1};
         config.peaks = {{PeakShape::rectangle, 0, elevation, 8, 0.25}};
         const auto samples = generate(config);
-        ASSERT_EQ(samples.size(), 37u);
+        ASSERT_EQ(samples.size(), 181u);
         EXPECT_EQ(samples.front(), 8);
         EXPECT_EQ(samples.back(), 0);
     }
@@ -96,11 +96,11 @@ TEST(PolarPeakTest, OffPolePeakStillDistinguishesMeridians)
 TEST(PolarPeakTest, PoleOnDecimalEdgeOfAnOffPolePeakIsIncluded)
 {
     Config config;
-    config.horizontal = {0, 360, 5};
+    config.horizontal = {0, 360, 1};
     for (const double pole : {-90.0, 90.0}) {
         config.vertical = {pole, pole, 0.1};
         config.peaks = {{PeakShape::rectangle, 217, std::copysign(89.8, pole), 8, 0.2}};
-        const std::vector<double> expected(73, 8.0);
+        const std::vector<double> expected(361, 8.0);
         EXPECT_EQ(generate(config), expected);
     }
 }

@@ -22,8 +22,8 @@ ApplicationWindow {
     palette.highlight: "#167b84"
     palette.highlightedText: "#ffffff"
 
-    readonly property var steps: [0.1, 0.25, 0.5, 1, 5]
-    readonly property var stepLabels: ["0,1°", "0,25°", "0,5°", "1°", "5°"]
+    readonly property var steps: [0.1, 0.25, 0.5, 1]
+    readonly property var stepLabels: ["0,1°", "0,25°", "0,5°", "1°"]
     property bool ready: false
     property bool loadingPeak: false
     property int nextPeakNumber: 1

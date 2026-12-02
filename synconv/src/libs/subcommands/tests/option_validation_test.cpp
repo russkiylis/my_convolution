@@ -69,15 +69,17 @@ TEST_P(OptionValidationTest, RejectsUnsupportedAndNonintegerBitDepths)
 
 TEST_P(OptionValidationTest, ChecksBothGridSteps)
 {
-    for (const std::string step : {"0.1", "0.25", "0.5", "1", "5"}) {
+    for (const std::string step : {"0.1", "0.25", "0.5", "1"}) {
         SCOPED_TRACE(step);
         EXPECT_EQ(parse({"--steps " + step + " " + step, "steps=[" + step + ", " + step + "]"}).steps,
                   std::make_pair(step, step));
     }
+    expectRejection({"--steps 5 1", "steps=[5, 1]"});
+    expectRejection({"--steps 1 5", "steps=[1, 5]"});
     expectRejection({"--steps 2 1", "steps=[2, 1]"});
     expectRejection({"--steps 1 2", "steps=[1, 2]"});
     expectRejection({"--steps 1", "steps=[1]"});
-    expectRejection({"--steps 1 1 5", "steps=[1, 1, 5]"});
+    expectRejection({"--steps 1 1 1", "steps=[1, 1, 1]"});
 }
 
 TEST_P(OptionValidationTest, AcceptedStepSpellingCanBeConvertedInFull)

@@ -1,0 +1,5 @@
+bounds=[120,240,-45,45]
+steps=[1,1]
+bits=8
+peak=["triangle",150,-20,70,8]
+noise=[]

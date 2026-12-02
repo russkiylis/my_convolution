@@ -9,3 +9,7 @@ add_library(global STATIC
 target_include_directories(global INTERFACE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
+
+if(ENABLE_GTEST)
+    add_subdirectory(tests)
+endif()

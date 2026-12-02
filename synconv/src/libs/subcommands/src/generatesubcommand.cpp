@@ -86,7 +86,7 @@ GenerateSubcommand::GenerateSubcommand(CLI::App* app)
                 << std::endl;
             }
         },
-        "Выводить ли пожатую до 100 значий x 5 бит спарклайн-свёртку вместо обычной")
+        "Вывести только hex спарклайна. Всегда 100 отсчётов по 5 бит, независимо от --bits")
     ->configurable(false)
     ->capture_default_str()
     ->group("Настройка ввода/вывода");

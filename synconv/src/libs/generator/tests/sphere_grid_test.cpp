@@ -67,8 +67,7 @@ INSTANTIATE_TEST_SUITE_P(
         FullSphereGrid{0.1, 3601, 1801},
         FullSphereGrid{0.25, 1441, 721},
         FullSphereGrid{0.5, 721, 361},
-        FullSphereGrid{1, 361, 181},
-        FullSphereGrid{5, 73, 37}));
+        FullSphereGrid{1, 361, 181}));
 
 } // namespace
 } // namespace synconv::generator

@@ -1,3 +1,5 @@
+#include <cmath>
+#include <csignal>
 #include <fstream>
 #include <iostream>
 
@@ -139,25 +141,16 @@ int main(const int argc, char** argv) {
         }
 
         // Генерация и запаковка
-        PackedArrayCpp::VectorPacker<double, uint32_t> packer (g_synconvConfig.sparklineConv ? 5 : g_synconvConfig.bitsPerValue);
         std::vector<double> unpackedConv = synconv::Generator::generate(generatorConfig);
-        auto [minConvIt, maxConvIt] = std::minmax_element(unpackedConv.begin(), unpackedConv.end());
-        auto minConv = *minConvIt;
-        auto maxConv = *maxConvIt;
-        auto bearingRange = generatorConfig.horizontal.maxDeg - generatorConfig.horizontal.minDeg;
-        auto angleRange = generatorConfig.vertical.maxDeg - generatorConfig.vertical.minDeg;
-        int cols = bearingRange / generatorConfig.horizontal.stepDeg + 1;
-        int rows = angleRange / generatorConfig.vertical.stepDeg + 1;
-
-        std::vector<uint32_t> packedConv;
+        // Границы CLI целые, каждый допустимый шаг делит один градус нацело.
+        const auto& horizontal = generatorConfig.horizontal;
+        const auto cols = std::lround((horizontal.maxDeg - horizontal.minDeg) / horizontal.stepDeg) + 1;
+        const int bitsPerValue = g_synconvConfig.sparklineConv ? 5 : g_synconvConfig.bitsPerValue;
         if (g_synconvConfig.sparklineConv) {
-            // Если свёртку хотим видеть спарклайновую, пакуем её
             DbSparklineConvPacker::getSparklineConv(unpackedConv, cols);
-            g_synconvConfig.bitsPerValue = 5;
-            cols = 100;
-            rows = 1;
         }
-        packedConv = packer.pack(unpackedConv);
+        PackedArrayCpp::VectorPacker<double, uint32_t> packer(bitsPerValue);
+        const auto packedConv = packer.pack(unpackedConv);
 
         std::string hex;
         std::array<PackedArrayCpp::detail::HexPair, 256> lut{};
@@ -177,9 +170,15 @@ int main(const int argc, char** argv) {
             }
         }
 
-        if (g_synconvConfig.onlyConv) {
+#ifdef SIGPIPE
+        // При закрытом читателе конвейера обрабатываем ошибку через std::cout.
+        std::signal(SIGPIPE, SIG_IGN);
+#endif
+        if (g_synconvConfig.sparklineConv || g_synconvConfig.onlyConv) {
             std::cout << hex;
         } else {
+            const auto rows = unpackedConv.size() / cols;
+            const auto [minConv, maxConv] = std::minmax_element(unpackedConv.begin(), unpackedConv.end());
             std::string output;
             joinStringsCsv(output,
                 generatorConfig.horizontal.minDeg,
@@ -188,13 +187,16 @@ int main(const int argc, char** argv) {
                 generatorConfig.vertical.maxDeg,
                 generatorConfig.horizontal.stepDeg,
                 generatorConfig.vertical.stepDeg,
-                g_synconvConfig.bitsPerValue,
+                bitsPerValue,
                 rows,
                 cols,
-                minConv,
-                maxConv,
+                *minConv,
+                *maxConv,
                 hex);
-            std::cout << output << std::endl;
+            std::cout << output << '\n';
+        }
+        if (!std::cout.flush()) {
+            return app.exit(CLI::FileError("Не удалось записать результат в stdout"));
         }
 
         auto endTime = std::chrono::steady_clock::now();

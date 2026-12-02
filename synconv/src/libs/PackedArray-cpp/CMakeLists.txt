@@ -11,8 +11,7 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
 # добавление директории с исходниками
 add_subdirectory(src)
 
-## Добавление директории с тестами
-#if(ENABLE_GTEST)
-#    enable_testing()
-#    add_subdirectory(tests)
-#endif()
+if(ENABLE_GTEST)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

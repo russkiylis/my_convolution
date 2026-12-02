@@ -55,8 +55,7 @@ void ViewerBackend::generate(QObject* series, const QVariantList& peaks, const Q
     }
 
     gen::Config config;
-    // До четырёх пиков кадровая сетка 361 × 181 остаётся лёгкой для пересчёта.
-    const double previewMinStep = peaks.size() <= 4 ? 1.0 : 5.0;
+    constexpr double previewMinStep = 1.0;
     config.horizontal = {0, 360, preview ? std::max(stepH, previewMinStep) : stepH};
     config.vertical = {-90, 90, preview ? std::max(stepV, previewMinStep) : stepV};
     constexpr std::array shapes{gen::PeakShape::gaussian, gen::PeakShape::triangle, gen::PeakShape::rectangle};

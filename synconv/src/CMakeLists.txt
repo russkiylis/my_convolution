@@ -54,8 +54,8 @@ if(ENABLE_GTEST)
     enable_testing()
 endif()
 
-add_subdirectory(libs)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../third-party" "${CMAKE_CURRENT_BINARY_DIR}/third-party")
+add_subdirectory(libs)
 
 
 

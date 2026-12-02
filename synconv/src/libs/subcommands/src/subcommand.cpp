@@ -95,17 +95,14 @@ public:
                 normalizeTupleGroups(field, width);
             }
 
-            if (field.name == "seed") {
-                if (field.inputs.front().empty()) {
-                    g_synconvConfig.useSeed = false;
-                    continue;
-                } else {
-                    g_synconvConfig.useSeed = true;
-                }
-            }
-
             const auto [position, first] = positions.try_emplace(field.name, configItems.size());
             if (first) {
+                // Пустой seed означает «без фиксированного seed», но ключ уже встретился.
+                if (field.name == "seed" && (field.inputs.empty() ||
+                        (field.inputs.size() == 1 && field.inputs.front().empty()))) {
+                    g_synconvConfig.useSeed = false;
+                    continue;
+                }
                 configItems.push_back(std::move(field));
             } else if (width != 0) {
                 auto& values = configItems[position->second].inputs;
@@ -279,7 +276,7 @@ void Subcommand::registerConfigOptions(CLI::App& options)
            ->type_name("[stepH:stepV]")
            ->allow_extra_args(false)
            ->group("Настройка сетки")
-           ->check(CLI::IsMember({"0.1", "0.25", "0.5", "1", "5"}))
+           ->check(CLI::IsMember({"0.1", "0.25", "0.5", "1"}))
            ->default_val(g_synconvConfig.steps);
     // Добавление шага
 
@@ -312,6 +309,7 @@ void Subcommand::registerConfigOptions(CLI::App& options)
                 throw CLI::ValidationError("--seed", "Семечко должно быть числом!");
 
             g_synconvConfig.seed = value;
+            g_synconvConfig.useSeed = true;
 
             if (g_verbosity > 1) {
                 std::cerr << "Добавлено семечко: "

@@ -15,18 +15,18 @@ namespace
 class GeneratorTest : public ::testing::Test
 {
 protected:
-    Config config{{0, 10, 5}, {0, 0, 1}, {}, {}, 31};
+    Config config{{0, 2, 1}, {0, 0, 1}, {}, {}, 31};
 };
 
 TEST_F(GeneratorTest, StoresHorizontalSamplesConsecutivelyAndIncludesPartialFinalSteps)
 {
-    config.horizontal = {0, 17, 5};
-    config.vertical = {0, 12, 5};
+    config.horizontal = {0, 3.5, 1};
+    config.vertical = {0, 2.5, 1};
     config.peaks = {
-        {PeakShape::rectangle, 5, 0, -2, 1},
-        {PeakShape::rectangle, 10, 5, 4, 1},
-        {PeakShape::rectangle, 15, 10, 6, 0},
-        {PeakShape::rectangle, 17, 12, 8, 0}
+        {PeakShape::rectangle, 1, 0, -2, 0.25},
+        {PeakShape::rectangle, 2, 1, 4, 0.25},
+        {PeakShape::rectangle, 3, 2, 6, 0},
+        {PeakShape::rectangle, 3.5, 2.5, 8, 0}
     };
     const std::vector<double> expected{
         0, 2, 0, 0, 0,
@@ -39,7 +39,7 @@ TEST_F(GeneratorTest, StoresHorizontalSamplesConsecutivelyAndIncludesPartialFina
 
 TEST_F(GeneratorTest, GaussianUsesStandardDeviationInDegrees)
 {
-    config.peaks = {{PeakShape::gaussian, 5, 0, 2, 5}};
+    config.peaks = {{PeakShape::gaussian, 1, 0, 2, 1}};
     const auto result = generate(config);
     ASSERT_EQ(result.size(), 3u);
     EXPECT_NEAR(result[0], 2.0 * std::exp(-0.5), 1e-10);
@@ -49,7 +49,7 @@ TEST_F(GeneratorTest, GaussianUsesStandardDeviationInDegrees)
 
 TEST_F(GeneratorTest, TriangleCrossesAzimuthWrap)
 {
-    config.peaks = {{PeakShape::triangle, 355, 0, 1, 15}};
+    config.peaks = {{PeakShape::triangle, 359, 0, 1, 3}};
     const auto result = generate(config);
     ASSERT_EQ(result.size(), 3u);
     EXPECT_NEAR(result[0], 2.0 / 3.0, 1e-8);
@@ -60,16 +60,16 @@ TEST_F(GeneratorTest, TriangleCrossesAzimuthWrap)
 TEST_F(GeneratorTest, RectangleUsesGreatCircleDistance)
 {
     // At 60 degrees elevation a quarter turn in azimuth spans about 41.4 degrees.
-    config.horizontal = {0, 360, 5};
+    config.horizontal = {0, 360, 1};
     config.vertical = {60, 60, 1};
     config.peaks = {{PeakShape::rectangle, 0, 60, 10, 45}};
     const auto result = generate(config);
-    ASSERT_EQ(result.size(), 73u);
+    ASSERT_EQ(result.size(), 361u);
     EXPECT_EQ(result[0], 10);
-    EXPECT_EQ(result[18], 10); // h = 90°
-    EXPECT_EQ(result[36], 0);  // h = 180°
-    EXPECT_EQ(result[54], 10); // h = 270°
-    EXPECT_EQ(result[72], 10);
+    EXPECT_EQ(result[90], 10); // h = 90°
+    EXPECT_EQ(result[180], 0);  // h = 180°
+    EXPECT_EQ(result[270], 10); // h = 270°
+    EXPECT_EQ(result[360], 10);
 }
 
 TEST_F(GeneratorTest, ZeroWidthProducesOnlyTheCenterSample)
@@ -77,7 +77,7 @@ TEST_F(GeneratorTest, ZeroWidthProducesOnlyTheCenterSample)
     const std::vector<double> expected{0, 5, 0};
     for (const auto shape : {PeakShape::gaussian, PeakShape::triangle, PeakShape::rectangle}) {
         SCOPED_TRACE(static_cast<int>(shape));
-        config.peaks = {{shape, 5, 0, 5, 0}};
+        config.peaks = {{shape, 1, 0, 5, 0}};
         EXPECT_EQ(generate(config), expected);
     }
 }
@@ -86,8 +86,8 @@ TEST_F(GeneratorTest, AddsOverlappingPeaksAndBothNoisesBeforeTakingMagnitude)
 {
     config.noises = {NormalNoise{-2, 0}, UniformNoise{3, 3}};
     config.peaks = {
-        {PeakShape::rectangle, 5, 0, -7, 1},
-        {PeakShape::rectangle, 5, 0, 2, 1}
+        {PeakShape::rectangle, 1, 0, -7, 0.25},
+        {PeakShape::rectangle, 1, 0, 2, 0.25}
     };
     const std::vector<double> expected{1, 4, 1};
     EXPECT_EQ(generate(config), expected);
@@ -96,8 +96,8 @@ TEST_F(GeneratorTest, AddsOverlappingPeaksAndBothNoisesBeforeTakingMagnitude)
 TEST_F(GeneratorTest, PreservesMagnitudesAtTheLimit)
 {
     config.peaks = {
-        {PeakShape::rectangle, 5, 0, -100, 1},
-        {PeakShape::rectangle, 10, 0, 27.5, 1}
+        {PeakShape::rectangle, 1, 0, -100, 0.25},
+        {PeakShape::rectangle, 2, 0, 27.5, 0.25}
     };
     const std::vector<double> expected{0, 100, 27.5};
     EXPECT_EQ(generate(config), expected);
@@ -107,8 +107,8 @@ TEST_F(GeneratorTest, ScalesAllMagnitudesWhenTheirMaximumExceedsTheLimit)
 {
     config.noises = {UniformNoise{40, 40}};
     config.peaks = {
-        {PeakShape::rectangle, 5, 0, -240, 1},
-        {PeakShape::rectangle, 10, 0, 60, 1}
+        {PeakShape::rectangle, 1, 0, -240, 0.25},
+        {PeakShape::rectangle, 2, 0, 60, 0.25}
     };
     const std::vector<double> expected{20, 100, 50};
     EXPECT_EQ(generate(config), expected);
@@ -161,9 +161,9 @@ TEST_F(GeneratorTest, IncludesDecimalEndpointExactlyOnce)
 TEST_F(GeneratorTest, IncludesBothBoundsWhenStepExceedsRange)
 {
     config.horizontal = {0, 0, 1};
-    config.vertical = {-1, 0, 5};
+    config.vertical = {-0.5, 0, 1};
     config.peaks = {
-        {PeakShape::rectangle, 0, -1, 4, 0},
+        {PeakShape::rectangle, 0, -0.5, 4, 0},
         {PeakShape::rectangle, 0, 0, 7, 0}
     };
     const std::vector<double> expected{4, 7};
@@ -183,14 +183,14 @@ TEST_F(GeneratorTest, RejectsUnsupportedStepsOnEitherAxis)
 {
     const double infinity = std::numeric_limits<double>::infinity();
     for (auto axis : {&config.horizontal, &config.vertical}) {
-        for (double allowed : {0.1, 0.25, 0.5, 1.0, 5.0}) {
+        for (double allowed : {0.1, 0.25, 0.5, 1.0}) {
             for (double neighbor : {std::nextafter(allowed, 0.0), std::nextafter(allowed, infinity)}) {
                 axis->stepDeg = neighbor;
                 SCOPED_TRACE(::testing::Message() << "step near " << allowed);
                 EXPECT_THROW((void)generate(config), std::invalid_argument);
             }
         }
-        for (double step : {0.2, 2.0, 10.0, infinity, std::numeric_limits<double>::quiet_NaN()}) {
+        for (double step : {0.2, 2.0, 5.0, 10.0, infinity, std::numeric_limits<double>::quiet_NaN()}) {
             axis->stepDeg = step;
             EXPECT_THROW((void)generate(config), std::invalid_argument);
         }
@@ -239,6 +239,58 @@ TEST_F(GeneratorTest, RejectsInvalidNoiseParameters)
     EXPECT_THROW((void)generate(config), std::invalid_argument);
     config.noises = {UniformNoise{1, 0}};
     EXPECT_THROW((void)generate(config), std::invalid_argument);
+}
+
+TEST_F(GeneratorTest, SamplesAnOffsetDecimalGridWithoutRoundingItsOrigin)
+{
+    config.horizontal = {10.125, 10.8, 0.25};
+    config.vertical = {-1.125, -0.375, 0.5};
+    config.peaks = {
+        {PeakShape::rectangle, 10.125, -1.125, 1, 0},
+        {PeakShape::rectangle, 10.375, -0.625, 3, 0},
+        {PeakShape::rectangle, 10.8, -0.375, 6, 0}
+    };
+    EXPECT_EQ(generate(config), (std::vector<double>{
+        1, 0, 0, 0,
+        0, 3, 0, 0,
+        0, 0, 0, 6
+    }));
+}
+
+TEST_F(GeneratorTest, UnseededUniformNoiseStaysWithinItsRequestedRange)
+{
+    config.noises = {UniformNoise{2, 3}};
+    config.seed.reset();
+    const auto samples = generate(config);
+    ASSERT_EQ(samples.size(), 3u);
+    for (double value : samples) {
+        EXPECT_GE(value, 2);
+        EXPECT_LE(value, 3);
+    }
+}
+
+TEST_F(GeneratorTest, ReportsOverflowWhenAddingFiniteAmplitudes)
+{
+    const double maximum = std::numeric_limits<double>::max();
+    config.peaks = {
+        {PeakShape::rectangle, 1, 0, maximum, 0},
+        {PeakShape::rectangle, 1, 0, maximum, 0}
+    };
+    EXPECT_THROW((void)generate(config), std::overflow_error);
+}
+
+TEST_F(GeneratorTest, RejectsNonFiniteNoiseAndUnrepresentableUniformRanges)
+{
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double infinity = std::numeric_limits<double>::infinity();
+    const double maximum = std::numeric_limits<double>::max();
+    for (const auto& noise : std::vector<Noise>{
+            NormalNoise{infinity, 0}, NormalNoise{0, nan},
+            UniformNoise{nan, 2}, UniformNoise{-1, infinity},
+            UniformNoise{-maximum, maximum}}) {
+        config.noises = {noise};
+        EXPECT_THROW((void)generate(config), std::invalid_argument);
+    }
 }
 
 } // namespace

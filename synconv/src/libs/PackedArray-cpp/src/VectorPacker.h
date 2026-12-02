@@ -1,6 +1,10 @@
 #ifndef PACKEDARRAY_CPP_VECTOR_PACKER_H
 #define PACKEDARRAY_CPP_VECTOR_PACKER_H
 
+#include <algorithm>
+#include <climits>
+#include <cmath>
+#include <cstring>
 #include <vector>
 #include <type_traits>
 #include <limits>

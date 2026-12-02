@@ -15,7 +15,7 @@ namespace
 
 // Все допустимые шаги выражаются целым числом двадцатых долей градуса.
 constexpr double ticksPerDegree = 20.0;
-constexpr std::array allowedSteps{0.1, 0.25, 0.5, 1.0, 5.0};
+constexpr std::array allowedSteps{0.1, 0.25, 0.5, 1.0};
 
 double regularAngle(const Axis& axis, std::size_t index)
 {
@@ -30,7 +30,7 @@ std::size_t sampleCount(const Axis& axis, double lowerBound, double upperBound)
     if (!(lowerBound <= axis.minDeg && axis.minDeg <= axis.maxDeg && axis.maxDeg <= upperBound))
         throw std::invalid_argument("Angular grid bounds outside the permitted range");
     if (std::find(allowedSteps.begin(), allowedSteps.end(), axis.stepDeg) == allowedSteps.end())
-        throw std::invalid_argument("Angular step must be 0.1, 0.25, 0.5, 1 or 5 degrees");
+        throw std::invalid_argument("Angular step must be 0.1, 0.25, 0.5 or 1 degree");
 
     const auto steps = static_cast<std::size_t>((axis.maxDeg - axis.minDeg) / axis.stepDeg);
     return steps + 1 + (regularAngle(axis, steps) < axis.maxDeg ? 1 : 0);

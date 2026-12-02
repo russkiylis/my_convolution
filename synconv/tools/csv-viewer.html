@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта свёртки · synconv</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #192f35;
+  --muted: #566b6d;
+  --line: #ced8d4;
+  --paper: #f4f6f2;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink); background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1060px, calc(100% - 48px)); margin: 34px auto 50px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.brand { font: 700 15px ui-monospace, monospace; color: #176b63; }
+h1 { margin: 7px 0 0; font-size: clamp(30px, 4vw, 48px); letter-spacing: -.045em; line-height: 1.05; }
+h2 { margin: 0; overflow-wrap: anywhere; font-size: 20px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, .open { font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 11px 16px; }
+button { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.open { background: #165e55; color: #fff; border: 1px solid #165e55; }
+.open:hover { background: #104c45; }
+button:hover { background: #eaf0ed; }
+button:disabled { opacity: .55; cursor: default; }
+#file-input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+#file-input:focus-visible + label, :focus-visible { outline: 3px solid #d67f26; outline-offset: 3px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: clamp(15px, 3vw, 32px); }
+.panel.drag { outline: 3px dashed #1e8d7c; outline-offset: -5px; background: #f6fcfa; }
+.note { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+#record-picker:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+#record-picker input { width: 7ch; padding: 6px; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+#record-picker button { padding: 6px 11px; }
+#error { margin: 0 0 14px; padding: 12px 15px; color: #852b1b; background: #ffefe7; border-radius: 8px; }
+#chart { --axis-gutter: 48px; display: grid; grid-template-columns: var(--axis-gutter) minmax(0,var(--plot-width,1fr)) 14px; grid-template-rows: auto auto auto auto; justify-content: center; margin: 25px 0 0; }
+.axis-name { color: var(--muted); font-size: 13px; font-weight: 600; }
+#y-title { grid-column: 1 / -1; margin-bottom: 7px; }
+#y-ticks { grid-column: 1; grid-row: 2; position: relative; }
+#y-ticks span { position: absolute; right: 8px; transform: translateY(-50%); }
+#plot { grid-column: 2; grid-row: 2; position: relative; height: var(--plot-height, 300px); background: #162940; overflow: hidden; border-radius: 3px; }
+canvas { display: block; width: 100%; height: 100%; cursor: crosshair; image-rendering: pixelated; }
+#heatmap:focus-visible { outline-offset: -3px; }
+#pointer { position: absolute; width: 13px; height: 13px; border: 2px solid white; box-shadow: 0 0 0 1px #142436; border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
+#x-ticks { grid-column: 2; position: relative; height: 24px; }
+#x-ticks span { position: absolute; top: 5px; transform: translateX(-50%); }
+#x-title { grid-column: 2; justify-self: center; margin: 6px 0 16px; }
+.ticks, .number { font: 13px ui-monospace, "SFMono-Regular", monospace; font-variant-numeric: tabular-nums; }
+.ticks { color: var(--muted); }
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 15px 22px; align-items: center; }
+.legend { flex: 1 0 190px; max-width: 250px; }
+.legend-title, dt { color: var(--muted); font-size: 13px; font-weight: 500; }
+.bar { height: 9px; border-radius: 4px; margin: 6px 0 4px; }
+.labels { display: flex; justify-content: space-between; gap: 10px; }
+dl { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 24px; }
+dd { margin: 5px 0 0; font-weight: 650; white-space: nowrap; }
+.meta { margin: 23px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+#hint { margin-top: 12px; }
+@media(max-width: 640px) {
+  main { width: calc(100% - 24px); margin: 20px auto; }
+  header { flex-wrap: wrap; margin-bottom: 16px; }
+  #chart { --axis-gutter: 38px; }
+  .panel { padding: 14px; }
+  .under { align-items: start; }
+  dl { gap: 10px 17px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div class="brand">synconv</div><h1>Карта свёртки</h1></div>
+    <div class="tools">
+      <button type="button" id="demo-button">Пример</button>
+      <input type="file" id="file-input" accept=".csv,.txt,text/csv,text/plain">
+      <label class="open" for="file-input">Открыть CSV</label>
+    </div>
+  </header>
+  <p id="error" role="alert" hidden></p>
+  <section class="panel" id="dropzone" aria-labelledby="source-name">
+    <h2 id="source-name">Свёртка</h2>
+    <p class="note">Перетащи сюда CSV из <code>synconv generate</code> или открой его кнопкой.</p>
+    <div id="record-picker" hidden>
+      <label for="record-number">Свёртка</label>
+      <input type="number" id="record-number" min="1" step="1" aria-describedby="record-total">
+      <span id="record-total"></span>
+      <button type="button" id="record-prev" aria-label="Предыдущая свёртка">←</button>
+      <button type="button" id="record-next" aria-label="Следующая свёртка">→</button>
+    </div>
+    <p class="note" id="loading" role="status" hidden></p>
+    <div id="chart">
+      <div class="axis-name" id="y-title">Угол места, °</div>
+      <div id="y-ticks" class="ticks" aria-hidden="true"></div>
+      <div id="plot">
+        <canvas id="heatmap" tabindex="0" aria-label="Тепловая карта свёртки. Стрелки перемещают выбранный отсчёт." aria-describedby="hint"></canvas>
+        <div id="pointer" aria-hidden="true"></div>
+      </div>
+      <div id="x-ticks" class="ticks" aria-hidden="true"></div>
+      <div class="axis-name" id="x-title">Азимут, °</div>
+    </div>
+    <div class="under">
+      <div class="legend">
+        <div class="legend-title">Амплитуда</div><div class="bar" id="color-bar"></div>
+        <div class="labels number"><span id="legend-min"></span><span id="legend-max"></span></div>
+      </div>
+      <dl aria-label="Выбранный отсчёт">
+        <div><dt>Азимут</dt><dd class="number" id="probe-azimuth"></dd></div>
+        <div><dt>Угол места</dt><dd class="number" id="probe-elevation"></dd></div>
+        <div><dt>Амплитуда точки</dt><dd class="number" id="probe-value"></dd></div>
+      </dl>
+    </div>
+    <dl class="meta">
+      <div><dt>Сетка, H × V</dt><dd id="grid-size"></dd></div>
+      <div><dt>Шаг, H × V</dt><dd id="grid-step"></dd></div>
+      <div><dt>Разрядность</dt><dd id="precision"></dd></div>
+    </dl>
+    <p class="note" id="hint">Наведи курсор, коснись точки или выбери её стрелками на карте.<span id="scale-note"></span><span id="pool-note"></span></p>
+  </section>
+</main>
+<script id="csv-format">
+// A synconv CSV contains unsigned 32-bit words printed as 8 hex digits each.
+// Fields grow from the least significant bit and may straddle two words.
+function parseSynconvCsv(text) {
+  const line = text.trim();
+  if (!line) throw Error('Файл пуст.');
+  if (/^[0-9a-f]+$/i.test(line)) {
+    throw Error('В файле только hex. Сохрани полный CSV командой synconv generate без --only-conv и --sparkline-conv.');
+  }
+  const fields = line.split(',');
+  if (fields.length !== 12 || /[\r\n]/.test(line)) {
+    throw Error('Ожидается одна строка synconv из 12 полей, разделённых запятыми.');
+  }
+  const numbers = fields.slice(0, 11).map(field => {
+    const token = field.trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(token) || !Number.isFinite(Number(token))) {
+      throw Error('В параметрах сетки или амплитуды встретилось неверное число.');
+    }
+    return Number(token);
+  });
+  const [hMin, hMax, vMin, vMax, hStep, vStep, bits, rows, cols, min, max] = numbers;
+  if (![2, 3, 4, 5, 6, 7, 8, 16, 32].includes(bits)) throw Error('Неподдерживаемая разрядность.');
+  if (hMin < 0 || hMin > hMax || hMax > 360 || vMin < -90 || vMin > vMax || vMax > 90) {
+    throw Error('Проверь границы азимута и угла места.');
+  }
+  function axisFits(lo, hi, step, count) {
+    if (step <= 0 || !Number.isSafeInteger(count) || count < 1) return false;
+    return count === Math.ceil((hi - lo) / step - 1e-9) + 1;
+  }
+  if (!axisFits(hMin, hMax, hStep, cols) || !axisFits(vMin, vMax, vStep, rows)) {
+    throw Error('Число строк или столбцов не совпадает с границами и шагом сетки.');
+  }
+  if (min > max || !Number.isFinite(max - min)) throw Error('Проверь минимум и максимум амплитуды.');
+  const sampleCount = rows * cols;
+  const wordsCount = Math.ceil(sampleCount * bits / 32);
+  const hex = fields[11].trim();
+  if (!Number.isSafeInteger(wordsCount) || hex.length !== wordsCount * 8) {
+    throw Error('Длина hex не соответствует размеру сетки и разрядности.');
+  }
+  if (!/^[0-9a-f]+$/i.test(hex)) throw Error('В данных свёртки есть символы вне hex.');
+  const words = new Uint32Array(wordsCount);
+  for (let i = 0; i < words.length; i++) words[i] = parseInt(hex.slice(i * 8, i * 8 + 8), 16);
+  const maxCode = 2 ** bits - 1;
+  function codeAt(index) {
+    if (bits === 32) return words[index];
+    const bit = index * bits;
+    const word = Math.floor(bit / 32);
+    const shift = bit % 32;
+    let code = words[word] >>> shift;
+    if (shift + bits > 32) code |= words[word + 1] << (32 - shift);
+    return code & maxCode;
+  }
+  function valueAt(row, col) {
+    return min + codeAt(row * cols + col) / maxCode * (max - min);
+  }
+  return { hMin, hMax, vMin, vMax, hStep, vStep, rows, cols, bits, min, max, maxCode, codeAt, valueAt };
+}
+// Keep only byte ranges for appended rows, including rows larger than a chunk.
+// A file can contain many full-sphere maps; only the selected map is decoded.
+async function indexRecords(file, cancelled = () => false) {
+  const result = [];
+  const chunkSize = 1024 * 1024;
+  let start = 0, line = 1, hasContent = false;
+  for (let offset = 0; offset < file.size; offset += chunkSize) {
+    const bytes = new Uint8Array(await file.slice(offset, offset + chunkSize).arrayBuffer());
+    if (cancelled()) return;
+    let pos = 0;
+    while (pos < bytes.length) {
+      const lf = bytes.indexOf(10, pos);
+      const end = lf === -1 ? bytes.length : lf;
+      for (; !hasContent && pos < end; pos++) {
+        const ch = bytes[pos];
+        hasContent = ch !== 9 && ch !== 13 && ch !== 32;
+      }
+      if (lf === -1) break;
+      if (hasContent) result.push({start, end: offset + lf, line});
+      start = offset + lf + 1;
+      hasContent = false;
+      line++;
+      pos = lf + 1;
+    }
+  }
+  if (hasContent) result.push({start, end: file.size, line});
+  return result;
+}
+</script>
+<script>
+// Generated with synconv generate --bounds 110 160 -10 20 --steps 1 1
+// -p gauss 126 9 75 4.5 -p gauss 146 -1 45 6 --bits 8
+const demoCsv = '110.000000,160.000000,-10.000000,20.000000,1.000000,1.000000,8,31,51,0.000020,75.045221,000000000000000000000000000000000000000004030201100c0906231e1914302e2b272b2e3031191e2327090c1014000304060000000000000000000000000000000001010000080604021a140f0b322c26203e3e3b3732373b3e1a20262c080b0f140000040600000000000000000000000000000000030201010e0a070527201913443e362f4c4d4c49363e44491920272f070a0e1300000005000000000000000000000000010100000604030217110c09382f261e57514a41575b5c5b38414a51171e262f06080c1100000000000000000000000001010000020201010a070503231b140e4c41362c6a665f565f666a6c36414c56141b232c00070a0e0000000000000000010100000202010104030302110c080632271e1762564a3e7a78736c626c7378323e4a5610161e270000080b000000000100000003020201040404030806050519130e0a44372c22776c5f518586857f5f6c777f2b3744510c12192100000008000000000302010006050403080807070c0a0908241c151057493b2f887f7366888e908e5766737f242f3b49090d131b0000000001010000060503020c0b0a080d0d0d0d120f0d0c31261d176a5b4c3e948e8578858e94964c5b6a781c25303e00090e1400000000040201010e0b08061615131112141516191512123f32281f7a6c5c4d989690867a8690963e4d5c6c141c263100000a0e010100000a0704021b17120e2223211f191b1e20201b18184c3f322885786a5b9496948e6a78858e303e4c5b0e141c250000000904020100150f0a072f2a231c313435331f22272c28221e1d584a3d31887f7366888e908e5766737f242e3b49090d131a010000000a060302291f160f4a453d333f464b4c23282f372f2823225f524539857f776c777f858644515f6c19212b3700080c1203010000150e090546382b1f69665f544a566067262b333e352d272562564b3f7a78736c626c7378323e4a5610161e270000080b07040201291c130c6e5d4a398689867c4f60707d272b344039302a275f564c426a6c6a664c565f66232c36410a0e141a010000070f090502473424179b89745d9ca8aca74d61778b2629303d39312b2757524a42575b5c5b38414a51171e262f06080c11030100001c120a066f553e2bc7b9a48aa5bac7cc455a728c24252b3537302a264c49443e44494c4d272f363e0e13191f0005070a070302003120140c9c7e6046e7e1d1b99ebad2e1394c64802120242c322d28233e3e3b3732373b3e191f262c080b0f14010004060d0704024c352316c8a88768f3f8f2e18aaac8e22c3b506b1d1c1d222c2824203031312f23272b2e1014191e0406090c02010003160d07046b4e3624e7cdad8be7f9fff86d8daecd202b3b521917171a24211f1c24252625171b1e21090c0f13020305070402010023160d0788684c35f2e1c8a9c8e2f2f84f6a89aa161d2839151312131c1b1917191a1c1c0e1114160507090b00010203070402013121150c9d7e6147e6e1d1ba9ebad2e13449627f0f131a25110f0e0e1414131210121314080a0c0e02030506000001020b0603013f2c1d12a48b7056c7ccc7b9718ba4b9202e40570b0c10160d0c0b0a0e0e0e0d0a0b0c0d0406070801020203010000000f090503483525199c8a755e9ca7aba7495f758a121a26360708090c0909080709090a0906070808020304050000010102010000140c07044c3a2b1e867d6f5e6f7d86892b3b4c5e0a0e151f05050507060606050506060603040405010102020000000003010100170f0906473a2c2068665f5447545f6617212d3a05070b100303030404040403030304040102020300000101000000000402010018100b073d342a204a4c4a452a343d450b111820020305070202020202020202010202020001010100000000000000000503010116100b072f2a241d2f333433161d242a05080b100101020301010101010101010101010100000000000000000000000005030201130e0b07211f1b171b1f21220b0e13170203050700000101010000000000010100000000000000000000000000000000040302010e0c0906151513110e1113150406090c0101020300000000000000000000000000000000000000000000000000000000040201010a0807050c0c0c0b07080a0b0202040500000001000000000000000000000000000000000000000000000000';
+const byId = id => document.getElementById(id);
+const canvas = byId('heatmap');
+const plot = byId('plot');
+const palette = [[22, 41, 64], [30, 81, 118], [32, 132, 138], [126, 190, 140], [250, 222, 118]];
+const colors = new Uint8Array(256 * 3);
+for (let i = 0; i < 256; i++) {
+  const scaled = i / 255 * (palette.length - 1);
+  const stop = Math.min(palette.length - 2, Math.floor(scaled));
+  for (let c = 0; c < 3; c++) {
+    colors[i * 3 + c] = Math.round(palette[stop][c] + (scaled - stop) * (palette[stop + 1][c] - palette[stop][c]));
+  }
+}
+const gradient = 'linear-gradient(to right,' + palette.map(rgb => 'rgb(' + rgb.join(',') + ')').join(',') + ')';
+const format = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 6, useGrouping: false});
+const small = new Intl.NumberFormat('ru-RU', {maximumSignificantDigits: 7, notation: 'scientific', useGrouping: false});
+const display = n => n !== 0 && Math.abs(n) < 0.000001 ? small.format(n) : format.format(n);
+let grid, col = 0, row = 0, fileRequest = 0;
+let activeFile, records = [], currentRecord = 0;
+
+function ticks(id, low, high, count) {
+  const holder = byId(id);
+  holder.replaceChildren();
+  for (const value of low === high ? [low] : [low, (low + high) / 2, high]) {
+    const label = document.createElement('span');
+    label.textContent = display(value);
+    const index = low === high ? 0 : (value - low) / (high - low) * (count - 1);
+    label.style[id === 'x-ticks' ? 'left' : 'top'] = (index + 0.5) / count * 100 + '%';
+    holder.append(label);
+  }
+}
+function selectPoint(newRow, newCol) {
+  row = Math.max(0, Math.min(grid.rows - 1, newRow));
+  col = Math.max(0, Math.min(grid.cols - 1, newCol));
+  const h = col === grid.cols - 1 ? grid.hMax : grid.hMin + col * grid.hStep;
+  const v = row === grid.rows - 1 ? grid.vMax : grid.vMin + row * grid.vStep;
+  byId('probe-azimuth').textContent = display(h) + '°';
+  byId('probe-elevation').textContent = display(v) + '°';
+  byId('probe-value').textContent = display(grid.valueAt(row, col));
+  byId('pointer').style.left = (col + 0.5) / grid.cols * 100 + '%';
+  byId('pointer').style.top = (1 - (row + 0.5) / grid.rows) * 100 + '%';
+}
+function render() {
+  if (!grid) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.min(grid.cols, Math.max(1, Math.round(plot.clientWidth * ratio)));
+  const h = Math.min(grid.rows, Math.max(1, Math.round(plot.clientHeight * ratio)));
+  canvas.width = w;
+  canvas.height = h;
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(w, h);
+  const pooled = w < grid.cols || h < grid.rows;
+  const columnEdges = Array.from({length: w + 1}, (_, x) => Math.floor(x * grid.cols / w));
+  for (let y = 0; y < h; y++) {
+    const firstRow = Math.floor(y * grid.rows / h);
+    const endRow = Math.floor((y + 1) * grid.rows / h);
+    for (let x = 0; x < w; x++) {
+      let code = 0;
+      for (let v = firstRow; v < endRow; v++) {
+        const start = v * grid.cols + columnEdges[x];
+        const end = v * grid.cols + columnEdges[x + 1];
+        for (let i = start; i < end; i++) code = Math.max(code, grid.codeAt(i));
+      }
+      const source = grid.min === grid.max ? 0 : Math.round(code / grid.maxCode * 255) * 3;
+      const dest = ((h - 1 - y) * w + x) * 4;
+      image.data[dest] = colors[source];
+      image.data[dest + 1] = colors[source + 1];
+      image.data[dest + 2] = colors[source + 2];
+      image.data[dest + 3] = 255;
+    }
+  }
+  context.putImageData(image, 0, 0);
+  byId('pool-note').textContent = pooled ? ' При уменьшении цвет показывает максимум в группе, курсор — значение исходной точки.' : '';
+}
+function layout() {
+  if (!grid) return;
+  const chart = byId('chart');
+  const gutter = parseFloat(getComputedStyle(chart).getPropertyValue('--axis-gutter'));
+  const availableWidth = Math.max(1, chart.clientWidth - gutter - 14);
+  const availableHeight = Math.min(600, Math.max(235, window.innerHeight * 0.60));
+  // On a regular grid each sample fills one cell, including the half-cells
+  // outside the two end coordinates. Use their angular extent on both axes.
+  const ratio = grid.cols * grid.hStep / (grid.rows * grid.vStep);
+  let width = Math.min(availableWidth, availableHeight * ratio);
+  let height = width / ratio;
+  let scaleNote = '';
+  if (grid.rows === 1 || grid.cols === 1) {
+    width = grid.cols === 1 ? Math.min(availableWidth, 88) : availableWidth;
+    height = grid.rows === 1 ? 88 : availableHeight;
+    scaleNote = ' Ширина полосы для одиночного среза условна.';
+    if (grid.rows === 1 && grid.cols === 1) scaleNote = ' На карте один отсчёт.';
+  } else {
+    const minWidth = Math.min(availableWidth, 95);
+    if (width < minWidth || height < 75) {
+      width = Math.max(width, minWidth);
+      height = Math.max(height, 75);
+      scaleNote = ' Узкий диапазон растянут для чтения. Масштаб по осям различается.';
+    }
+  }
+  chart.style.setProperty('--plot-width', width + 'px');
+  chart.style.setProperty('--plot-height', height + 'px');
+  byId('scale-note').textContent = scaleNote;
+  render();
+}
+function show(csv, name, demo = false) {
+  const parsed = parseSynconvCsv(csv);
+  grid = parsed;
+  byId('source-name').textContent = name;
+  byId('grid-size').textContent = grid.cols + ' × ' + grid.rows;
+  byId('grid-step').textContent = display(grid.hStep) + '° × ' + display(grid.vStep) + '°';
+  byId('precision').textContent = grid.bits + ' бит';
+  byId('legend-min').textContent = display(grid.min);
+  byId('legend-max').textContent = display(grid.max);
+  byId('color-bar').style.background = grid.min === grid.max ? 'rgb(' + palette[0].join(',') + ')' : gradient;
+  byId('demo-button').disabled = demo;
+  byId('error').hidden = true;
+  ticks('x-ticks', grid.hMin, grid.hMax, grid.cols);
+  ticks('y-ticks', grid.vMax, grid.vMin, grid.rows);
+  selectPoint(Math.floor(grid.rows / 2), Math.floor(grid.cols / 2));
+  layout();
+}
+function fileError(name, error, line) {
+  const where = 'Файл «' + name + '»' + (line ? ', строка ' + line : '');
+  byId('error').textContent = where + '. ' + error.message + ' Показана предыдущая карта.';
+  byId('error').hidden = false;
+  byId('demo-button').disabled = false;
+}
+async function showRecord(index) {
+  const record = records[index];
+  if (!record) return;
+  const request = ++fileRequest;
+  const file = activeFile;
+  currentRecord = index;
+  byId('record-number').value = index + 1;
+  byId('record-prev').disabled = index === 0;
+  byId('record-next').disabled = index === records.length - 1;
+  byId('loading').textContent = 'Читаю свёртку…';
+  byId('loading').hidden = false;
+  try {
+    const text = await file.slice(record.start, record.end).text();
+    if (request !== fileRequest) return;
+    const name = records.length > 1 ? file.name + ' · свёртка ' + (index + 1) : file.name;
+    show(text, name);
+  } catch (error) {
+    if (request === fileRequest) fileError(file.name, error, record.line);
+  } finally {
+    if (request === fileRequest) byId('loading').hidden = true;
+  }
+}
+async function openFile(file) {
+  if (!file) return;
+  const request = ++fileRequest;
+  byId('loading').textContent = 'Читаю файл «' + file.name + '»…';
+  byId('loading').hidden = false;
+  try {
+    const rows = await indexRecords(file, () => request !== fileRequest);
+    if (request !== fileRequest) return;
+    if (rows.length === 0) throw Error('Файл пуст.');
+    activeFile = file;
+    records = rows;
+    byId('record-number').max = rows.length;
+    byId('record-total').textContent = 'из ' + rows.length;
+    byId('record-picker').hidden = rows.length === 1;
+    await showRecord(rows.length - 1);
+  } catch (error) {
+    if (request === fileRequest) {
+      fileError(file.name, error);
+      byId('loading').hidden = true;
+    }
+  }
+}
+byId('record-number').addEventListener('change', event => {
+  const input = event.target;
+  if (Number.isInteger(input.valueAsNumber) && input.validity.valid) showRecord(input.valueAsNumber - 1);
+  else input.value = currentRecord + 1;
+});
+byId('record-prev').addEventListener('click', () => showRecord(currentRecord - 1));
+byId('record-next').addEventListener('click', () => showRecord(currentRecord + 1));
+byId('file-input').addEventListener('change', event => {
+  openFile(event.target.files[0]);
+  event.target.value = '';
+});
+function showDemo() {
+  ++fileRequest;
+  activeFile = undefined;
+  records = [];
+  byId('record-picker').hidden = true;
+  byId('loading').hidden = true;
+  show(demoCsv, 'Пример · два гауссовых пика', true);
+}
+byId('demo-button').addEventListener('click', showDemo);
+const dropzone = byId('dropzone');
+dropzone.addEventListener('dragover', event => { event.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', event => {
+  if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('drag');
+});
+dropzone.addEventListener('drop', event => {
+  event.preventDefault();
+  dropzone.classList.remove('drag');
+  openFile(event.dataTransfer.files[0]);
+});
+function probe(event) {
+  const rect = canvas.getBoundingClientRect();
+  const c = Math.floor((event.clientX - rect.left) / rect.width * grid.cols);
+  const r = grid.rows - 1 - Math.floor((event.clientY - rect.top) / rect.height * grid.rows);
+  selectPoint(r, c);
+}
+canvas.addEventListener('pointermove', probe);
+canvas.addEventListener('pointerdown', probe);
+canvas.addEventListener('keydown', event => {
+  const move = {ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowUp: [1, 0], ArrowDown: [-1, 0]}[event.key];
+  if (move) { event.preventDefault(); selectPoint(row + move[0], col + move[1]); }
+});
+let frame;
+function scheduleLayout() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(layout);
+}
+new ResizeObserver(scheduleLayout).observe(byId('chart'));
+window.addEventListener('resize', scheduleLayout);
+showDemo();
+</script>
+</body>
+</html>

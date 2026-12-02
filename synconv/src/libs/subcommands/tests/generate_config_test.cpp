@@ -18,7 +18,7 @@ const char* const populatedToml =
     "peak=[\"gauss\", 180, -8, 25, 5]\n"
     "noise=[\"uniform\", -1, 3]\n"
     "bounds=[10, 200, -30, 40]\n"
-    "steps=[0.5, 5]\n"
+    "steps=[0.5, 0.25]\n"
     "bits=16\n";
 
 class GenerateConfigTest : public ::testing::Test
@@ -98,6 +98,17 @@ TEST_F(GenerateConfigTest, UsesDefaultsWithNoOptionsOrAnEmptyFile)
     }
 }
 
+TEST_F(GenerateConfigTest, SingleEmptySeedAllowsUnseededGenerationAndCliOverride)
+{
+    writeConfig("seed=\"\"\n");
+    ASSERT_NO_THROW(parse({"-c", file}));
+    EXPECT_FALSE(configAtCallback.useSeed);
+
+    ASSERT_NO_THROW(parse({"--seed", "0", "-c", file}));
+    EXPECT_TRUE(configAtCallback.useSeed);
+    EXPECT_EQ(configAtCallback.seed, 0u);
+}
+
 TEST_F(GenerateConfigTest, PassesEveryFileSettingToFinalCallback)
 {
     writeConfig(populatedToml);
@@ -106,7 +117,7 @@ TEST_F(GenerateConfigTest, PassesEveryFileSettingToFinalCallback)
     EXPECT_EQ(configAtCallback.peaks, (std::vector<PeakTuple>{{"gauss", 180, -8, 25, 5}}));
     EXPECT_EQ(configAtCallback.noises, (std::vector<NoiseTuple>{{"uniform", -1, 3}}));
     EXPECT_EQ(configAtCallback.bounds, std::make_tuple(10, 200, -30, 40));
-    EXPECT_EQ(configAtCallback.steps, std::make_pair(std::string("0.5"), std::string("5")));
+    EXPECT_EQ(configAtCallback.steps, std::make_pair(std::string("0.5"), std::string("0.25")));
     EXPECT_EQ(configAtCallback.bitsPerValue, 16);
     EXPECT_FALSE(configAtCallback.onlyConv);
 }

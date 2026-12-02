@@ -7,7 +7,7 @@ cmake -S src -B build -DENABLE_GENERATOR_VIEWER=ON
 cmake --build build
 ```
 
-Для этой опции нужны Qt 5.15, Qt Quick Controls 2, Qt Data Visualization и Qt Concurrent. Если CMake не находит Qt, укажи путь к установке через `CMAKE_PREFIX_PATH`. По умолчанию опция выключена.
+Для этой опции нужны Qt 5.15, Qt Quick Controls 2, Qt Data Visualization и Qt Concurrent. Если CMake не находит Qt, укажи путь к установке через `CMAKE_PREFIX_PATH`. По умолчанию просмотрщик включён. Для сборки одной консольной версии укажи `-DENABLE_GENERATOR_VIEWER=OFF`.
 
 На macOS запусти `open build/libs/generator/misc/generator_viewer.app`. При одноконфигурационной сборке на Linux запускаемый файл — `build/libs/generator/misc/generator_viewer`.
 

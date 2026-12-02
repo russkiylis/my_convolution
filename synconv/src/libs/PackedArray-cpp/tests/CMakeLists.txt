@@ -2,7 +2,9 @@
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 
 # Подключаем локальную папку (EXCLUDE_FROM_ALL не компилирует лишние тесты самого gtest)
-add_subdirectory(googletest EXCLUDE_FROM_ALL)
+if(NOT TARGET GTest::gtest_main)
+    add_subdirectory(googletest EXCLUDE_FROM_ALL)
+endif()
 
 # Только обычные GoogleTest-файлы. У нагрузочного инструмента отдельный main.
 file(GLOB TEST_FILES CONFIGURE_DEPENDS "test_*.cpp")
@@ -22,6 +24,8 @@ function(add_codeword_type_contract test_suffix word_type expect_rejection)
         NAME CodewordTypeContract.${test_suffix}
         COMMAND "${CMAKE_COMMAND}"
             "-DPACKER_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+            "-DPACKER_MSVC=${MSVC}"
+            "-DPACKER_SYSROOT=${CMAKE_OSX_SYSROOT}"
             "-DPACKER_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/../src"
             "-DPACKER_PROBE_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/compile_contract/instantiate.cpp"
             "-DPACKER_WORD_TYPE=${word_type}"
